@@ -12,12 +12,12 @@ members = [
     "crates/corpora_ui",
 ]
 resolver = "3"
-exclude = ["vendor/gpui-pre", "vendor/gpui-pre-apple"]
+exclude = ["vendor/gpui-pre", "vendor/gpui-pre-apple", "vendor/gpui-agentation-ely", "vendor/gpui-specular"]
 
 [workspace.package]
 version = "0.1.0"
 edition = "2024"
-rust-version = "1.95"
+rust-version = "1.99.1"
 publish = false
 
 [workspace.lints.clippy]
@@ -51,18 +51,19 @@ corpora_runtime = { path = "crates/corpora_runtime" }
 corpora_services = { path = "crates/corpora_services" }
 corpora_shell = { path = "crates/corpora_shell" }
 corpora_ui = { path = "crates/corpora_ui" }
+corpora_design = { package = "corpora-ui", version = "=0.1.0", features = ["glass"] }
 # Pinned Ely snapshot. Never also depend on the upstream `ely-gpui-component` Git/registry
 # package: two copies mean duplicate theme globals and GPUI action names.
 ely-gpui-component = { package = "gpui-agentation-ely", version = "=0.1.1" }
 
-# Ely pins gpui-pre =0.3.8; any other GPUI source is a different, type-incompatible crate.
-gpui = { package = "gpui-pre", version = "=0.3.8", default-features = false, features = [
+# All UI libraries share the same patched GPUI source and types.
+gpui = { package = "gpui-pre", version = "=0.3.12", default-features = false, features = [
     "stacker",
 ] }
 gpui-router = { git = "https://github.com/justjavac/gpui-router", rev = "e2ec6ea039f05cb0aabd46929fd0883da1bfd93e", default-features = false, features = [
     "gpui-pre",
 ] }
-gpui-kit = "=0.7.1"
+gpui-kit = "=0.10.0"
 gpui-specular = "=0.1.0"
 
 anyhow = "1"
@@ -218,6 +219,7 @@ corpora_runtime.workspace = true
 corpora_services.workspace = true
 corpora_shell.workspace = true
 corpora_ui.workspace = true
+corpora_design.workspace = true
 
 anyhow.workspace = true
 gpui-kit.workspace = true
@@ -227,6 +229,7 @@ rust-i18n.workspace = true
 tracing.workspace = true
 
 [dev-dependencies]
+ely-gpui-component = { workspace = true, features = ["test-support"] }
 gpui-kit = { workspace = true, features = ["test-support"] }
 single-instance.workspace = true
 tempfile.workspace = true
@@ -241,3 +244,5 @@ gpui-pre-platform = { opt-level = 3 }
 [patch.crates-io]
 gpui-pre = { path = "vendor/gpui-pre" }
 gpui-pre-apple = { path = "vendor/gpui-pre-apple" }
+gpui-agentation-ely = { path = "vendor/gpui-agentation-ely" }
+gpui-specular = { path = "vendor/gpui-specular" }

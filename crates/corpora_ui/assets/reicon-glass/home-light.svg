@@ -1,0 +1,52 @@
+<svg width="96" height="96" viewBox="0 0 240 240" fill="none" xmlns="http://www.w3.org/2000/svg" class="glass-icon-glyph">
+  <mask id="glyph_corpora_home_light" maskUnits="userSpaceOnUse" x="0" y="0" width="240" height="240" style="mask-type: alpha;">
+    <g transform="translate(24 24) scale(8)">
+      <g fill="white" color="white">
+        <g><path fill-rule="evenodd" clip-rule="evenodd" d="M2.5192 7.82274C2 8.77128 2 9.91549 2 12.2039V13.725C2 17.6258 2 19.5763 3.17157 20.7881C4.34315 22 6.22876 22 10 22H14C17.7712 22 19.6569 22 20.8284 20.7881C22 19.5763 22 17.6258 22 13.725V12.2039C22 9.91549 22 8.77128 21.4808 7.82274C20.9616 6.87421 20.0131 6.28551 18.116 5.10812L16.116 3.86687C14.1106 2.62229 13.1079 2 12 2C10.8921 2 9.88939 2.62229 7.88403 3.86687L5.88403 5.10813C3.98695 6.28551 3.0384 6.87421 2.5192 7.82274ZM9 17.25C8.58579 17.25 8.25 17.5858 8.25 18C8.25 18.4142 8.58579 18.75 9 18.75H15C15.4142 18.75 15.75 18.4142 15.75 18C15.75 17.5858 15.4142 17.25 15 17.25H9Z" fill="white"/></g>
+      </g>
+    </g>
+  </mask>
+  <g mask="url(#glyph_corpora_home_light)">
+    <g filter="url(#engrave_corpora_home_light)">
+      <g mask="url(#glyph_corpora_home_light)">
+        <rect x="0" y="0" width="240" height="240" fill="url(#ink_corpora_home_light)"></rect>
+      </g>
+    </g>
+  </g>
+  <defs>
+    <filter id="engrave_corpora_home_light" x="-50%" y="-50%" width="200%" height="200%" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feFlood flood-opacity="0" result="bg"></feFlood>
+      <feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0"></feColorMatrix>
+      <feMorphology radius="24.2857" operator="erode" in="SourceAlpha"></feMorphology>
+      <feOffset dx="14.5714" dy="17"></feOffset>
+      <feGaussianBlur stdDeviation="9.71429"></feGaussianBlur>
+      <feColorMatrix type="matrix" values="0 0 0 0 0.270757 0 0 0 0 0.230207 0 0 0 0 0.53433 0 0 0 0.35 0"></feColorMatrix>
+      <feBlend mode="multiply" in2="bg" result="d1"></feBlend>
+      <feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0"></feColorMatrix>
+      <feMorphology radius="24.2857" operator="erode" in="SourceAlpha"></feMorphology>
+      <feOffset dx="4.85714" dy="4.85714"></feOffset>
+      <feGaussianBlur stdDeviation="2.42857"></feGaussianBlur>
+      <feColorMatrix type="matrix" values="0 0 0 0 0.0469801 0 0 0 0 0 0 0 0 0 0.352351 0 0 0 0.25 0"></feColorMatrix>
+      <feBlend mode="multiply" in2="d1" result="d2"></feBlend>
+      <feBlend mode="normal" in="SourceGraphic" in2="d2" result="shape"></feBlend>
+      <feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0" result="softTL"></feColorMatrix>
+      <feOffset dx="-2.42857" dy="-2.42857"></feOffset>
+      <feGaussianBlur stdDeviation="1.21429"></feGaussianBlur>
+      <feComposite in2="softTL" operator="arithmetic" k2="-1" k3="1"></feComposite>
+      <feColorMatrix type="matrix" values="0 0 0 0 0.130195 0 0 0 0 0.188321 0 0 0 0 0.420823 0 0 0 0.3 0"></feColorMatrix>
+      <feBlend mode="normal" in2="shape" result="i1"></feBlend>
+      <feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0" result="softBR"></feColorMatrix>
+      <feOffset dx="2.42857" dy="2.42857"></feOffset>
+      <feGaussianBlur stdDeviation="1.21429"></feGaussianBlur>
+      <feComposite in2="softBR" operator="arithmetic" k2="-1" k3="1"></feComposite>
+      <feColorMatrix type="matrix" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.9 0"></feColorMatrix>
+      <feBlend mode="normal" in2="i1" result="i2"></feBlend>
+    </filter>
+
+    <radialGradient id="ink_corpora_home_light" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(120 80) rotate(70) scale(180 360)">
+      <stop stop-color="#c8c2f4"></stop>
+      <stop offset="0.5" stop-color="#543ff6"></stop>
+      <stop offset="1" stop-color="#100088"></stop>
+    </radialGradient>
+  </defs>
+</svg>

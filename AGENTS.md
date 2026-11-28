@@ -28,6 +28,18 @@ personal defaults. Setup, workflow, and PR process live in CONTRIBUTING.md.
 - No speculative abstractions. Write the second implementation when the
   second use case exists.
 
+## UI component libraries
+
+- Use the published Corpora UI library for new application components.
+- Use GPUI Kit for primitives and behaviors Corpora UI does not expose.
+- Retain existing Ely controls during the incremental migration; prefer Corpora
+  UI or GPUI Kit when adding or replacing controls.
+
+- Prototype new UI in the app, then promote accepted reusable components to
+  Corpora UI and consume the published version. Follow
+  [component promotion](docs/component-promotion.md); remove the prototype after
+  the registry-backed replacement passes native checks.
+
 ## Rust quality gates
 
 All three must pass before you call the work done. CI runs clippy with

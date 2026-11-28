@@ -1,6 +1,6 @@
 use corpora_services::corpus_client::{self, Config, Corpus, Passage, Section, SharedSession};
+use corpora_ui::atoms::button::Button;
 use corpora_ui::ely::{
-    buttons::Button,
     forms::{Input, TextInput},
     typography::{Heading, Paragraph},
 };
@@ -520,14 +520,16 @@ impl Render for CorpusPage {
                         .flex_wrap()
                         .gap_3()
                         .child(
-                            Button::new("sign-in-apple", "Continue with Apple")
+                            Button::new("sign-in-apple")
+                                .label("Continue with Apple")
                                 .disabled(busy)
                                 .on_click(
                                     cx.listener(|this, _, _, cx| this.sign_in(Some("apple"), cx)),
                                 ),
                         )
                         .child(
-                            Button::new("sign-in-google", "Continue with Google")
+                            Button::new("sign-in-google")
+                                .label("Continue with Google")
                                 .disabled(busy)
                                 .on_click(
                                     cx.listener(|this, _, _, cx| this.sign_in(Some("google"), cx)),
@@ -542,14 +544,16 @@ impl Render for CorpusPage {
                 )
                 .child(
                     div().max_w(gpui::rems(24.0)).child(
-                        Button::new("sign-in-email", "Sign in with email")
+                        Button::new("sign-in-email")
+                            .label("Sign in with email")
                             .disabled(busy)
                             .on_click(cx.listener(|this, _, _, cx| this.sign_in(None, cx))),
                     ),
                 );
             if signing_in {
                 root = root.child(
-                    Button::new("cancel-sign-in", "Cancel sign-in")
+                    Button::new("cancel-sign-in")
+                        .label("Cancel sign-in")
                         .on_click(cx.listener(|this, _, _, cx| this.cancel_sign_in(cx))),
                 );
             }
@@ -562,21 +566,24 @@ impl Render for CorpusPage {
                             .flex_wrap()
                             .gap_3()
                             .child(
-                                Button::new("my-corpora", "My corpora")
+                                Button::new("my-corpora")
+                                    .label("My corpora")
                                     .disabled(busy)
                                     .on_click(cx.listener(|this, _, _, cx| {
                                         this.load_corpora(false, false, cx)
                                     })),
                             )
                             .child(
-                                Button::new("shared-corpora", "Shared with me")
+                                Button::new("shared-corpora")
+                                    .label("Shared with me")
                                     .disabled(busy)
                                     .on_click(cx.listener(|this, _, _, cx| {
                                         this.load_corpora(true, false, cx)
                                     })),
                             )
                             .child(
-                                Button::new("sign-out", "Sign out")
+                                Button::new("sign-out")
+                                    .label("Sign out")
                                     .on_click(cx.listener(|this, _, _, cx| this.sign_out(cx))),
                             ),
                     );
@@ -587,7 +594,8 @@ impl Render for CorpusPage {
                     let mut parent = self.section_path.clone();
                     parent.pop();
                     root = root.child(
-                        Button::new("parent-sections", "Back to parent sections")
+                        Button::new("parent-sections")
+                            .label("Back to parent sections")
                             .disabled(busy)
                             .on_click(cx.listener(move |this, _, _, cx| {
                                 this.load_sections(corpus.clone(), parent.clone(), false, cx)
@@ -603,35 +611,31 @@ impl Render for CorpusPage {
                             let mut path = self.section_path.clone();
                             path.push(reference.clone());
                             let child_corpus = corpus.clone();
-                            let item =
-                                Button::new(format!("corpus-section-{index}"), reference.clone())
-                                    .disabled(busy)
-                                    .on_click(cx.listener(move |this, _, _, cx| {
-                                        this.load_content(
-                                            corpus.clone(),
-                                            Some(reference.clone()),
-                                            false,
-                                            cx,
-                                        )
-                                    }));
+                            let item = Button::new(format!("corpus-section-{index}"))
+                                .label(reference.clone())
+                                .disabled(busy)
+                                .on_click(cx.listener(move |this, _, _, cx| {
+                                    this.load_content(
+                                        corpus.clone(),
+                                        Some(reference.clone()),
+                                        false,
+                                        cx,
+                                    )
+                                }));
                             let mut row = div().flex().gap_2().child(item);
                             if section.child_count > 0 {
                                 row = row.child(
-                                    Button::new(
-                                        format!("child-sections-{index}"),
-                                        "Browse subsections",
-                                    )
-                                    .disabled(busy)
-                                    .on_click(cx.listener(
-                                        move |this, _, _, cx| {
+                                    Button::new(format!("child-sections-{index}"))
+                                        .label("Browse subsections")
+                                        .disabled(busy)
+                                        .on_click(cx.listener(move |this, _, _, cx| {
                                             this.load_sections(
                                                 child_corpus.clone(),
                                                 path.clone(),
                                                 false,
                                                 cx,
                                             )
-                                        },
-                                    )),
+                                        })),
                                 );
                             }
                             row
@@ -639,7 +643,8 @@ impl Render for CorpusPage {
                     if self.next_section.is_some() {
                         let corpus = corpus.clone();
                         root = root.child(
-                            Button::new("more-sections", "More sections")
+                            Button::new("more-sections")
+                                .label("More sections")
                                 .disabled(busy)
                                 .on_click(cx.listener(move |this, _, _, cx| {
                                     this.load_sections(
@@ -655,7 +660,8 @@ impl Render for CorpusPage {
                 if self.selected_ref.is_some() {
                     let corpus = corpus.clone();
                     root = root.child(
-                        Button::new("all-corpus-text", "Show all text")
+                        Button::new("all-corpus-text")
+                            .label("Show all text")
                             .disabled(busy)
                             .on_click(cx.listener(move |this, _, _, cx| {
                                 this.load_content(corpus.clone(), None, false, cx)
@@ -673,7 +679,8 @@ impl Render for CorpusPage {
                 if self.next_offset.is_some() {
                     let reference = self.selected_ref.clone();
                     root = root.child(
-                        Button::new("more-text", "More text")
+                        Button::new("more-text")
+                            .label("More text")
                             .disabled(busy)
                             .on_click(cx.listener(move |this, _, _, cx| {
                                 this.load_content(corpus.clone(), reference.clone(), true, cx)
@@ -692,7 +699,8 @@ impl Render for CorpusPage {
                             .map(|lang| format!(" · {lang}"))
                             .unwrap_or_default()
                     );
-                    Button::new(format!("open-corpus-{}", corpus.id), title)
+                    Button::new(format!("open-corpus-{}", corpus.id))
+                        .label(title)
                         .disabled(busy || corpus.state != "ready")
                         .on_click(cx.listener(move |this, _, _, cx| {
                             this.load_content(corpus.clone(), None, false, cx)
@@ -701,7 +709,8 @@ impl Render for CorpusPage {
                 if self.next_cursor.is_some() {
                     let shared = self.shared;
                     root = root.child(
-                        Button::new("more-corpora", "More corpora")
+                        Button::new("more-corpora")
+                            .label("More corpora")
                             .disabled(busy)
                             .on_click(cx.listener(move |this, _, _, cx| {
                                 this.load_corpora(shared, true, cx)

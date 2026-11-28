@@ -1,0 +1,21 @@
+{
+  "generator_url": "https://reicon.dev/assets/file-icons-DNodvfE1.js",
+  "generator_sha256": "f24919072b51e33d16d757da8ef79199cac71c82a7b3988b586ec04b7f06c057",
+  "glyph_package": "reicon",
+  "glyph_version": "1.2.5",
+  "glyph_weight": "F",
+  "intrinsic_size": 96,
+  "viewBox": "0 0 240 240",
+  "colors": {
+    "light": "#4f39f6",
+    "dark": "#6260ff"
+  },
+  "license": "https://reicon.dev/license",
+  "notes": "Official convert function preserved verbatim; generated with filled npm iconData.F, mode-specific primary hex colors and stable IDs. svg() is monochrome; render through img().",
+  "rasterization": {
+    "renderer": "resvg 0.45.1",
+    "tool": "scripts/reicon-raster",
+    "size": 96,
+    "purpose": "Pre-render engraving filters; load PNGs without runtime SVG filter latency"
+  }
+}

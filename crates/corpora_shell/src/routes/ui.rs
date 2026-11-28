@@ -40,16 +40,17 @@ pub struct Ui {
 
 impl Ui {
     pub fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
-        cx.bind_keys([
-            gpui::KeyBinding::new("up", Previous, Some("BreadcrumbPicker > ElyInput")),
-            gpui::KeyBinding::new("down", Next, Some("BreadcrumbPicker > ElyInput")),
-            gpui::KeyBinding::new("home", First, Some("BreadcrumbPicker > ElyInput")),
-            gpui::KeyBinding::new("end", Last, Some("BreadcrumbPicker > ElyInput")),
-            gpui::KeyBinding::new("enter", Choose, Some("BreadcrumbPicker > ElyInput")),
-            gpui::KeyBinding::new("enter", Choose, Some("BreadcrumbPickerRow")),
-            gpui::KeyBinding::new("space", Choose, Some("BreadcrumbPickerRow")),
-            gpui::KeyBinding::new("secondary-k", FocusSearch, Some("BreadcrumbPicker")),
-        ]);
+        let bindings = [
+            corpora_ui::ely::key_binding("up", Previous, Some("BreadcrumbPicker > ElyInput"), cx),
+            corpora_ui::ely::key_binding("down", Next, Some("BreadcrumbPicker > ElyInput"), cx),
+            corpora_ui::ely::key_binding("home", First, Some("BreadcrumbPicker > ElyInput"), cx),
+            corpora_ui::ely::key_binding("end", Last, Some("BreadcrumbPicker > ElyInput"), cx),
+            corpora_ui::ely::key_binding("enter", Choose, Some("BreadcrumbPicker > ElyInput"), cx),
+            corpora_ui::ely::key_binding("enter", Choose, Some("BreadcrumbPickerRow"), cx),
+            corpora_ui::ely::key_binding("space", Choose, Some("BreadcrumbPickerRow"), cx),
+            corpora_ui::ely::key_binding("secondary-k", FocusSearch, Some("BreadcrumbPicker"), cx),
+        ];
+        cx.bind_keys(bindings);
         let current = cx.new(|cx| {
             let mut input = TextInput::new(window, cx).label("Current page");
             input.set_text("Breadcrumb", cx);

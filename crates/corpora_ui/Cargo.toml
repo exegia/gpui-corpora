@@ -16,6 +16,7 @@ path = "src/corpora_ui.rs"
 default = []
 
 [dependencies]
+corpora_design.workspace = true
 ely-gpui-component.workspace = true
 gpui.workspace = true
 gpui-kit.workspace = true

@@ -5,7 +5,7 @@ mod general;
 mod notifications_section;
 mod workspace;
 
-use corpora_ui::ely::buttons::Button;
+use corpora_ui::atoms::button::Button;
 use gpui::{prelude::*, *};
 
 use crate::app::LocaleState;

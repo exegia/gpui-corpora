@@ -18,7 +18,7 @@ impl Render for LocalePreview {
 #[gpui::test]
 fn settings_reuses_its_window_and_keeps_global_changes_after_close(cx: &mut TestAppContext) {
     cx.update(|cx| {
-        gpui_kit::init(cx);
+        corpora_ui::design::init(cx);
         corpora_ui::ely::init_for_tests(cx);
         cx.set_reduce_motion(true);
         cx.set_global(LocaleState(app::LOCALE_EN.into()));

@@ -1,7 +1,7 @@
 use std::{cell::Cell, rc::Rc};
 
 use corpora_ui::{
-    atoms::button::{Button, ButtonSize, ButtonVariant},
+    atoms::button::{AtomSize, Button, ButtonKind, icon},
     ely::{
         primitives::IconName,
         theme::{ActiveTheme, Radius},
@@ -30,21 +30,18 @@ fn section_trigger(
     open: bool,
     cx: &mut Context<GlassShowcase>,
 ) -> Button {
-    Button::new(
-        (ElementId::from("glass-section"), section.id()),
-        format!("Toggle {title} settings"),
-    )
-    .child(title)
-    .icon(if open {
-        IconName::ChevronDown
-    } else {
-        IconName::ChevronRight
-    })
-    .size(ButtonSize::Sm)
-    .variant(ButtonVariant::Ghost)
-    .w_full()
-    .justify_start()
-    .on_click(cx.listener(move |this, _, _, cx| this.toggle_section(section, cx)))
+    Button::new((ElementId::from("glass-section"), section.id()))
+        .tooltip(format!("Toggle {title} settings"))
+        .label(title)
+        .icon(icon(if open {
+            IconName::ChevronDown
+        } else {
+            IconName::ChevronRight
+        }))
+        .with_atom_size(AtomSize::Sm)
+        .with_kind(ButtonKind::Ghost)
+        .full_width(true)
+        .on_click(cx.listener(move |this, _, _, cx| this.toggle_section(section, cx)))
 }
 
 struct DragProbe {
@@ -193,10 +190,11 @@ impl Render for GlassShowcase {
                 }))
             }))
             .child(
-                Button::new("glass-reset", "Reset glass probe")
-                    .child("reset")
-                    .size(ButtonSize::Sm)
-                    .variant(ButtonVariant::Ghost)
+                Button::new("glass-reset")
+                    .tooltip("Reset glass probe")
+                    .label("reset")
+                    .with_atom_size(AtomSize::Sm)
+                    .with_kind(ButtonKind::Ghost)
                     .on_click(cx.listener(|this, _, window, cx| {
                         this.reset(window, cx);
                         cx.notify();
@@ -405,10 +403,12 @@ impl Render for GlassShowcase {
                 .bg(colors.sunken)
                 .child(
                     div().absolute().top_2().right_2().child(
-                        Button::new("glass-copy-code", "Copy glass configuration")
-                            .child("Copy")
-                            .size(ButtonSize::Sm)
-                            .variant(ButtonVariant::Outline)
+                        Button::new("glass-copy-code")
+                            .tooltip("Copy glass configuration")
+                            .label("Copy")
+                            .copy_feedback()
+                            .with_atom_size(AtomSize::Sm)
+                            .with_kind(ButtonKind::Outline)
                             .on_click(move |_, _, cx| {
                                 let _ = crate::desktop_actions::copy_text(&copy_code, cx);
                             }),

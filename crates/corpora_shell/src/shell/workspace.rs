@@ -67,18 +67,32 @@ impl Workspace {
             notify_on::<crate::app::window::SettingsWindowState>(cx),
         ]);
 
-        cx.bind_keys([
-            KeyBinding::new("secondary-b", super::tab_workspace::ToggleSidebar, None),
-            KeyBinding::new(
+        let bindings = [
+            corpora_ui::ely::key_binding(
+                "secondary-b",
+                super::tab_workspace::ToggleSidebar,
+                None,
+                cx,
+            ),
+            corpora_ui::ely::key_binding(
                 "secondary-shift-b",
                 super::tab_workspace::ToggleInspector,
                 None,
+                cx,
             ),
-        ]);
-        cx.bind_keys(
-            (0..navigation::SECTIONS.len().min(9))
-                .map(|i| KeyBinding::new(&crate::app::keys::page(i), NavigateToSection(i), None)),
-        );
+        ];
+        cx.bind_keys(bindings);
+        let section_bindings = (0..navigation::SECTIONS.len().min(9))
+            .map(|i| {
+                corpora_ui::ely::key_binding(
+                    &crate::app::keys::page(i),
+                    NavigateToSection(i),
+                    None,
+                    cx,
+                )
+            })
+            .collect::<Vec<_>>();
+        cx.bind_keys(section_bindings);
 
         let mut active_path = crate::app_state::with_config(cx, |c| c.active_path.clone());
         if active_path.split('/').nth(1) == Some("settings") {

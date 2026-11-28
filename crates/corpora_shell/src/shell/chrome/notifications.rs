@@ -1,12 +1,9 @@
 use corpora_ui::atoms::badge::UnreadBadge;
-use corpora_ui::ely::buttons::IconButton;
 use gpui_kit::{Anchor, base::Selectable, component::popover::Popover, px};
 
 use super::*;
 
-/// The bell with its unread count. Kit's `Popover` marks it selected while open,
-/// which Ely's `IconButton` has no state for, so this owns that flag. Ely's
-/// `CountBadge` fixes its fill to the accent, so the count pill is drawn here.
+/// Keeps the notification popover's selected state and unread badge.
 #[derive(IntoElement)]
 struct NotificationsTrigger {
     unread: usize,
@@ -25,22 +22,18 @@ impl Selectable for NotificationsTrigger {
 }
 
 impl RenderOnce for NotificationsTrigger {
-    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
-        let variant = if self.selected {
-            ButtonVariant::Subtle
-        } else {
-            ButtonVariant::Ghost
-        };
+    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         div()
             .relative()
             .flex_none()
-            .child(round(
-                IconButton::new("open-notifications", IconName::Bell)
-                    .variant(variant)
-                    .tooltip(format!("Notifications ({} unread)", self.unread)),
-                window,
-                cx,
-            ))
+            .child(
+                icon_button(
+                    "open-notifications",
+                    IconName::Bell,
+                    format!("Notifications ({} unread)", self.unread),
+                )
+                .when(self.selected, |button| button.secondary()),
+            )
             .when(self.unread > 0, |bell| {
                 bell.child(
                     div()

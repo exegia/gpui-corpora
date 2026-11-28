@@ -22,11 +22,12 @@ impl SettingsPage {
     ) -> Self {
         let focus = cx.focus_handle();
         window.focus(&focus, cx);
-        cx.bind_keys([
-            KeyBinding::new("secondary-w", CloseSettings, Some("SettingsWindow")),
+        let bindings = [
+            corpora_ui::ely::key_binding("secondary-w", CloseSettings, Some("SettingsWindow"), cx),
             #[cfg(not(target_os = "macos"))]
-            KeyBinding::new("alt-f4", CloseSettings, Some("SettingsWindow")),
-        ]);
+            corpora_ui::ely::key_binding("alt-f4", CloseSettings, Some("SettingsWindow"), cx),
+        ];
+        cx.bind_keys(bindings);
         let mut subscriptions = vec![
             cx.observe_global_in::<crate::app_state::AppState>(window, |_, _, cx| cx.notify()),
             cx.observe_global_in::<LocaleState>(window, |_, window, cx| {
@@ -138,7 +139,7 @@ impl Render for SettingsPage {
                         .autofocus(self.focus.is_focused(window))
                         .items(SECTIONS.iter().enumerate().map(|(index, (_, name, icon))| {
                             let icon = gpui::svg()
-                                .data(icon)
+                                .path(*icon)
                                 .text_color(if index == self.selected {
                                     colors.fg
                                 } else {
@@ -236,7 +237,7 @@ impl Render for SettingsPage {
                             .font_weight(FontWeight::SEMIBOLD)
                             .child(
                                 gpui::svg()
-                                    .data(include_bytes!("assets/tabs/settings.svg"))
+                                    .path("icons/settings.svg")
                                     .text_color(cx.theme().foreground)
                                     .size(px(15.)),
                             )

@@ -57,7 +57,7 @@ impl Render for Harness {
 
 fn setup(cx: &mut TestAppContext, reduced: bool) -> (gpui::AnyWindowHandle, gpui::Entity<Harness>) {
     cx.update(|cx| {
-        gpui_kit::init(cx);
+        corpora_design::init(cx);
         crate::ely::init_for_tests(cx);
         cx.set_reduce_motion(reduced);
         gpui_kit::open_window(Default::default(), cx, |_, cx| {
@@ -80,8 +80,22 @@ fn indicator(window: &mut Window) -> gpui::Bounds<gpui::Pixels> {
             && glass.lens.0 > 0.
             && glass.magnify > 1.3
             && glass.dispersion >= 0.02
-            && glass.edge > 0.3
-            && glass.edge_width.0 >= 2.
+            && [
+                glass.edge.top,
+                glass.edge.right,
+                glass.edge.bottom,
+                glass.edge.left,
+            ]
+            .iter()
+            .all(|edge| *edge > 0.3)
+            && [
+                glass.edge_width.top,
+                glass.edge_width.right,
+                glass.edge_width.bottom,
+                glass.edge_width.left,
+            ]
+            .iter()
+            .all(|width| width.0 >= 2.)
     }));
     bounds
 }
@@ -151,15 +165,35 @@ fn horizontal_tabs_render_glass_and_close_the_requested_item(cx: &mut TestAppCon
         let tab = window.within("horizontal-tabs").find(1usize);
         assert_eq!(tab.label(), Some("New tab 1"));
         assert_eq!(tab.selected(), Some(true));
+        assert!(tab.bounds().size.width >= gpui::rems(9.).to_pixels(window.rem_size()));
+        let label = window
+            .find((ElementId::from("horizontal-tabs"), "label-1"))
+            .bounds();
+        let close_bounds = window
+            .find((ElementId::from("horizontal-tabs"), "close-1"))
+            .bounds();
+        assert!(close_bounds.left() - label.right() >= px(8.));
         #[cfg(target_os = "macos")]
         let bounds = tab.bounds().scale(window.scale_factor());
         #[cfg(target_os = "macos")]
-        assert!(
-            window
-                .painted_backdrop_blurs()
-                .iter()
-                .any(|glass| glass.bounds == bounds && glass.blur_radius.0 > 0.)
-        );
+        for mode in [
+            gpui_kit::component::ThemeMode::Light,
+            gpui_kit::component::ThemeMode::Dark,
+        ] {
+            gpui_kit::component::Theme::change(mode, Some(window), cx);
+            window.render_frame(cx);
+            assert!(
+                window
+                    .painted_backdrop_blurs()
+                    .iter()
+                    .any(|glass| glass.bounds == bounds
+                        && (glass.tint.a - 0.14).abs() < 0.001
+                        && glass.tint.l == 1.
+                        && glass.gain == 1.
+                        && glass.corner_radii.top_left >= bounds.size.height * 0.5
+                        && glass.blur_radius.0 > 0.)
+            );
+        }
 
         let close_id = (ElementId::from("horizontal-tabs"), "close-1");
         let close = window.find(close_id.clone());
@@ -173,7 +207,7 @@ fn horizontal_tabs_render_glass_and_close_the_requested_item(cx: &mut TestAppCon
 
 #[cfg(target_os = "macos")]
 #[gpui::test]
-fn horizontal_glass_follows_selection_and_hover(cx: &mut TestAppContext) {
+fn horizontal_glass_only_paints_the_selected_tab(cx: &mut TestAppContext) {
     fn glass_edge(window: &mut Window, tab: &'static str, index: usize) -> f32 {
         let bounds = window
             .within(tab)
@@ -184,8 +218,7 @@ fn horizontal_glass_follows_selection_and_hover(cx: &mut TestAppContext) {
             .painted_backdrop_blurs()
             .iter()
             .find(|glass| glass.bounds == bounds)
-            .expect("every horizontal tab paints glass")
-            .edge
+            .map_or(0., |glass| glass.edge.top)
     }
 
     let (handle, _view) = setup(cx, true);
@@ -193,12 +226,13 @@ fn horizontal_glass_follows_selection_and_hover(cx: &mut TestAppContext) {
         window.render_frame(cx);
         let selected = glass_edge(window, "horizontal-tabs", 0);
         let idle = glass_edge(window, "horizontal-tabs", 2);
-        assert!(selected > idle && idle > 0.);
+        assert!(selected > 0.);
+        assert_eq!(idle, 0.);
 
         window.within("horizontal-tabs").hover(2usize, cx);
         window.render_frame(cx);
         let hovered = glass_edge(window, "horizontal-tabs", 2);
-        assert!(hovered > idle && hovered < selected);
+        assert_eq!(hovered, 0.);
     })
     .unwrap();
 }

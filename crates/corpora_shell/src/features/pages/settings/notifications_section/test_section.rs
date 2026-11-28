@@ -4,8 +4,8 @@ pub fn test_section() -> impl IntoElement {
     SettingsSection::new(crate::i18n::localize("settings_section_notifications"))
         .row(super::super::button_row([Button::new(
             "test-native-notification",
-            crate::i18n::localize("settings_test_native_notification"),
         )
+        .label(crate::i18n::localize("settings_test_native_notification"))
         .primary()
         .on_click(|_, _, cx| {
             notifications::send(

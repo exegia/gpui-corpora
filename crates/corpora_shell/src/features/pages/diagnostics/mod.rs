@@ -1,10 +1,8 @@
+use corpora_ui::atoms::button::Button;
+use corpora_ui::atoms::button::ButtonKind;
 mod rows;
 
-use corpora_ui::ely::{
-    buttons::{Button, ButtonVariant},
-    data_display::DescriptionList,
-    typography::Heading,
-};
+use corpora_ui::ely::{data_display::DescriptionList, typography::Heading};
 use gpui::{prelude::*, *};
 
 use crate::{

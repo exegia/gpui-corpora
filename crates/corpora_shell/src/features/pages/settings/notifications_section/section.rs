@@ -47,20 +47,16 @@ pub fn section(snapshot: &NotificationRuntimeSnapshot) -> impl IntoElement + use
     }
     section
         .row(super::super::button_row([
-            Button::new(
-                "request-notification-permission",
-                crate::i18n::localize("settings_request_permission"),
-            )
-            .variant(ButtonVariant::Outline)
-            .disabled(!can_request_permission)
-            .on_click(|_, _, cx| notifications::request_permission(cx)),
-            Button::new(
-                "open-notification-settings",
-                crate::i18n::localize("settings_open_notification_settings"),
-            )
-            .variant(ButtonVariant::Outline)
-            .disabled(!can_open_settings)
-            .on_click(|_, _, cx| notifications::open_system_settings(cx)),
+            Button::new("request-notification-permission")
+                .label(crate::i18n::localize("settings_request_permission"))
+                .with_kind(ButtonKind::Outline)
+                .disabled(!can_request_permission)
+                .on_click(|_, _, cx| notifications::request_permission(cx)),
+            Button::new("open-notification-settings")
+                .label(crate::i18n::localize("settings_open_notification_settings"))
+                .with_kind(ButtonKind::Outline)
+                .disabled(!can_open_settings)
+                .on_click(|_, _, cx| notifications::open_system_settings(cx)),
         ]))
         .row(status_row(
             "settings_push_notifications",

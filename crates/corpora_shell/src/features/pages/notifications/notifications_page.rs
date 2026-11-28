@@ -50,24 +50,20 @@ impl Render for NotificationsPage {
                     .when(!empty, |header| {
                         header
                             .child(
-                                Button::new(
-                                    "notifications-read-all",
-                                    crate::i18n::localize("notifications_mark_all_read"),
-                                )
-                                .variant(ButtonVariant::Ghost)
-                                .size(ControlSize::Sm)
-                                .icon(IconName::CheckCheck)
-                                .on_click(|_, _, cx| inbox::mark_all_read(cx)),
+                                Button::new("notifications-read-all")
+                                    .label(crate::i18n::localize("notifications_mark_all_read"))
+                                    .with_kind(ButtonKind::Ghost)
+                                    .with_atom_size(corpora_ui::atoms::button::AtomSize::Sm)
+                                    .icon(corpora_ui::atoms::button::icon(IconName::CheckCheck))
+                                    .on_click(|_, _, cx| inbox::mark_all_read(cx)),
                             )
                             .child(
-                                Button::new(
-                                    "notifications-clear",
-                                    crate::i18n::localize("notifications_clear_all"),
-                                )
-                                .variant(ButtonVariant::Ghost)
-                                .size(ControlSize::Sm)
-                                .icon(IconName::Trash2)
-                                .on_click(|_, _, cx| inbox::clear_all(cx)),
+                                Button::new("notifications-clear")
+                                    .label(crate::i18n::localize("notifications_clear_all"))
+                                    .with_kind(ButtonKind::Ghost)
+                                    .with_atom_size(corpora_ui::atoms::button::AtomSize::Sm)
+                                    .icon(corpora_ui::atoms::button::icon(IconName::Trash2))
+                                    .on_click(|_, _, cx| inbox::clear_all(cx)),
                             )
                     }),
             )

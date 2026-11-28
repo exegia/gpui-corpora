@@ -10,13 +10,13 @@ pub fn bootstrap() {
     let startup_runtime = preflight.runtime;
     let startup_deep_link = preflight.initial_deep_link;
 
-    let assets = Assets::before(gpui_kit::assets::Assets);
+    let assets = corpora_ui::assets::Assets;
 
     // `run` blocks for the whole app lifetime, so the stack frame keeps the App alive.
     gpui_kit::application()
         .with_assets(assets)
         .run(move |cx: &mut App| {
-            gpui_kit::init(cx);
+            corpora_design::init(cx);
             corpora_ui::ely::init(cx).expect("Ely failed to start");
             corpora_shell::shell::register_brand_fonts(cx).expect("Caudex failed to load");
             corpora_ui::styles::tokens::register_ui_fonts(cx).expect("Manhattan UI failed to load");

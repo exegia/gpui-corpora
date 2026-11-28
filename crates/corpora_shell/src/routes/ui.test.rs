@@ -5,7 +5,7 @@ use super::*;
 
 fn setup(cx: &mut TestAppContext) -> (gpui::AnyWindowHandle, Entity<Ui>) {
     cx.update(|cx| {
-        gpui_kit::init(cx);
+        corpora_ui::design::init(cx);
         corpora_ui::ely::init_for_tests(cx);
         cx.set_reduce_motion(true);
     });

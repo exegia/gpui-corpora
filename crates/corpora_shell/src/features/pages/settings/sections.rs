@@ -1,24 +1,16 @@
-pub(crate) const SECTIONS: [(&str, &str, &[u8]); 4] = [
+pub(crate) const SECTIONS: [(&str, &str, &str); 4] = [
     (
         "general",
         "settings_section_general",
-        include_bytes!("assets/tabs/general.svg"),
+        "icons/sliders-horizontal.svg",
     ),
     (
         "workspace",
         "settings_section_workspace",
-        include_bytes!("assets/tabs/workspace.svg"),
+        "icons/app-window.svg",
     ),
-    (
-        "shortcuts",
-        "settings_shortcuts",
-        include_bytes!("assets/tabs/shortcuts.svg"),
-    ),
-    (
-        "developer",
-        "settings_developer",
-        include_bytes!("assets/tabs/developer.svg"),
-    ),
+    ("shortcuts", "settings_shortcuts", "icons/keyboard.svg"),
+    ("developer", "settings_developer", "icons/code.svg"),
 ];
 
 pub(super) fn section_index(section: &str) -> usize {
