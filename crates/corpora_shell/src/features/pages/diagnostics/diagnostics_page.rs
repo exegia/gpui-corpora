@@ -79,7 +79,9 @@ impl DiagnosticsPage {
 impl Render for DiagnosticsPage {
     fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let outline = |id: &'static str, key: &str| {
-            Button::new(id, crate::i18n::localize(key)).variant(ButtonVariant::Outline)
+            Button::new(id)
+                .label(crate::i18n::localize(key))
+                .with_kind(ButtonKind::Outline)
         };
         let actions = div()
             .flex()
@@ -128,7 +130,7 @@ impl Render for DiagnosticsPage {
                         "diagnostics-trigger-test-panic",
                         "diagnostics_trigger_test_panic",
                     )
-                    .variant(ButtonVariant::Danger)
+                    .with_kind(ButtonKind::Destructive)
                     .on_click(|_, window, cx| {
                         // Window-scoped: App::dispatch_action is broken on
                         // Windows (thread-local active-window lookup).

@@ -124,8 +124,8 @@ pub(super) fn paint(
                 },
                 saturation: spec.saturation,
                 tint,
-                edge: spec.edge,
-                edge_width: spec.edge_width,
+                edge: gpui::Edges::all(spec.edge),
+                edge_width: gpui::Edges::all(spec.edge_width),
                 edge_aa: spec.edge_aa,
             },
         );

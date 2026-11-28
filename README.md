@@ -8,7 +8,7 @@ activity rail, overview cards, and status bar.
 cargo run
 ```
 
-Requires Rust 1.95 or newer. Runtime Metal shaders are enabled, so the build
+Requires Rust 1.99.1 or newer. Runtime Metal shaders are enabled, so the build
 does not require the full Xcode Metal toolchain.
 
 On Linux, install the native dependencies listed in
@@ -128,15 +128,18 @@ this session. No runtime metrics or saved records are simulated.
 
 ## Dependencies and checks
 
-Ely and `gpui-router` are pinned to Git revisions. The linked router README
-describes version 0.7, which was not published to crates.io when bootstrapped.
-Ely, the router, and the application all resolve to `gpui-pre` 0.3.8.
+The app installs `corpora-ui 0.1.0` from crates.io as `corpora_design` because
+`corpora_ui` already names the app's internal UI crate. Its `glass` feature is
+enabled, with the pinned macOS renderer documented in [vendor/README.md](vendor/README.md).
+GPUI Kit 0.10 and all controls share GPUI 0.3.12. The existing Ely and Specular
+releases have local compatibility patches for those GPUI versions.
 
-GPUI Kit is pinned to 0.7.1, which shares that GPUI version. The application
-uses Kit's platform entry point and window root, with Ely's assets loaded
-before Kit's assets. Both libraries are initialized at startup; theme and
-locale changes update both. Ely's root `FocusScope` and inspector remain
-installed. See [Ely's interoperability guide](https://elygpui.com/docs/gpui-kit/).
+The application uses Kit's platform entry point and window root. Corpora UI
+initializes Kit once and supplies runtime assets. The app asset router maps all UI
+glyph paths to Reicon while retaining Ely fonts and non-icon images
+for existing controls. Both themes and focus systems are initialized before any
+window opens. This installs the published library without replacing existing
+application controls.
 
 ```sh
 cargo fmt --check
@@ -154,3 +157,16 @@ wheel or Make-based release pipeline.
 Copilot agent jobs require the organization's **Allow use of Copilot CLI
 billed to the organization** policy. See [.github/WORKFLOW.md](.github/WORKFLOW.md)
 for configuration and verification commands.
+
+### UI component policy
+
+Use the published Corpora UI library for new controls, with GPUI Kit for
+primitives and behaviors the library does not expose. Existing Ely components
+remain during the incremental migration. See [the integration report](docs/corpora-ui-integration.md)
+for the installed package, button migration, and verification scope.
+
+## Shared component development
+
+Follow [component promotion](docs/component-promotion.md): prove UI in the app,
+promote accepted reusable components to Corpora UI, publish, then update the
+app dependency and remove the prototype.

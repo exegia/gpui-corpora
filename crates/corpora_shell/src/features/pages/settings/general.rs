@@ -1,5 +1,5 @@
+use corpora_ui::atoms::button::Button;
 use corpora_ui::ely::{
-    buttons::Button,
     forms::Switch,
     settings::{SettingsRow, SettingsSection},
 };

@@ -1,6 +1,5 @@
-use crate::ely::theme::{Mode, Palette, Theme};
-use crate::ui::material::{GlassOverrides, GlassSpec};
-use gpui::{Hsla, px};
+use crate::ely::theme::Palette;
+use gpui::Hsla;
 
 pub(super) const VERTICAL_TAB_RADIUS: f32 = 14.;
 pub(super) const VERTICAL_TAB_LABEL_SIZE: f32 = 9.;
@@ -15,37 +14,23 @@ pub(super) fn content_color(colors: &Palette, active: bool) -> Hsla {
     }
 }
 
-/// Glass behind a horizontal tab. `strength` runs from 0 (no glass) to 1
-/// (selected) and scales the tint and rim, so hover shows a quieter version
-/// of the selected material.
-pub(super) fn glass_spec(theme: &Theme, strength: f32) -> GlassSpec {
-    let mode = if theme.is_dark() {
-        Mode::Dark
-    } else {
-        Mode::Light
-    };
-    let tint = theme.colors.fg_muted.opacity(0.10);
-    let mut spec = GlassSpec::secondary(
-        mode,
-        Some(GlassOverrides {
-            blur_radius: Some(px(5.5)),
-            lens: Some(px(24.0)),
-            magnify: Some(1.20),
-            dispersion: Some(0.180),
-            gain_light: Some(1.150),
-            gain_dark: Some(1.150),
-            saturation: Some(1.),
-            tint: Some(tint),
-            edge: Some(0.26),
-            edge_width: Some(px(1.)),
-            edge_aa: Some(px(0.5)),
-            ..GlassOverrides::default()
-        }),
-    );
-    spec.tint = spec.tint.map(|tint| Hsla {
-        a: tint.a * strength,
-        ..tint
-    });
-    spec.edge *= strength;
+/// A neutral white wash distinguishes workspace tabs from the title bar.
+pub(super) fn glass_spec(cx: &gpui::App, strength: f32) -> corpora_design::atoms::GlassSpec {
+    let mut spec =
+        crate::atoms::button::glass_button_spec(cx).tint(gpui::white().opacity(0.14 * strength));
+    spec.blur_radius *= strength;
+    spec.lens *= strength;
+    spec.magnify *= strength;
+    // Preserve the backdrop luminance so the white wash never becomes gray.
+    spec.gain_light = 1.;
+    spec.gain_dark = 1.;
+    for edge in [
+        &mut spec.edges.top,
+        &mut spec.edges.right,
+        &mut spec.edges.bottom,
+        &mut spec.edges.left,
+    ] {
+        edge.brightness *= strength;
+    }
     spec
 }

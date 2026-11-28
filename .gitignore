@@ -4,7 +4,6 @@ com.corpora.app.instance
 .DS_Store
 **/.DS_Store
 crates/.DS_Store
-.agents/
 .claude/
 .github/aw/logs/
 .env
@@ -13,3 +12,5 @@ crates/.DS_Store
 *.local.json
 *.local.toml
 **/__pycache__/=
+**/.temp
+target/

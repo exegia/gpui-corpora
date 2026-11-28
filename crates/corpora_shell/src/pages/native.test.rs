@@ -4,7 +4,7 @@ use gpui::{AppContext, Entity, TestAppContext, WindowOptions};
 
 fn setup(cx: &mut TestAppContext) -> Entity<NativePage> {
     cx.update(|cx| {
-        gpui_kit::init(cx);
+        corpora_ui::design::init(cx);
         corpora_ui::ely::init_for_tests(cx);
         gpui_kit::open_window(WindowOptions::default(), cx, |window, cx| {
             cx.new(|cx| NativePage::new(window, cx))

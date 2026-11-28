@@ -49,47 +49,38 @@ pub fn frame(
             ))
         })
         .unwrap_or_default();
+    let settings_style = gpui_kit::component::button::ButtonCustomVariant::new(cx)
+        .color(gpui::transparent_black())
+        .foreground(cx.theme().colors.fg)
+        .hover(cx.theme().colors.fg.opacity(0.08))
+        .active(cx.theme().colors.fg.opacity(0.12));
     let titlebar = TitleBar::new("titlebar")
         .child(tabs)
-        .action(round(
-            panels::toggle(false, sidebar_visible).disabled(!panes.sidebar),
-            window,
-            cx,
-        ))
-        .action(round(
-            panels::toggle(true, inspector_visible).disabled(!panes.inspector),
-            window,
-            cx,
-        ))
+        .action(panels::toggle(false, sidebar_visible).disabled(!panes.sidebar))
+        .action(panels::toggle(true, inspector_visible).disabled(!panes.inspector))
         .action(notifications)
-        .action(round(
-            IconButton::new("open-palette", IconName::Search)
-                .tooltip(format!(
+        .action(
+            icon_button(
+                "open-palette",
+                IconName::Search,
+                format!(
                     "Command palette ({})",
                     crate::app::keys::label(crate::app::keys::TOGGLE_SEARCH)
-                ))
-                .on_click(move |_, _, cx| {
-                    palette_owner
-                        .update(cx, |state, cx| state.toggle_palette(cx))
-                        .ok();
-                }),
-            window,
-            cx,
-        ))
-        .action(round(
-            IconButton::new("settings", IconName::Settings)
-                .variant(if crate::app::window::settings_window_open(cx) {
-                    ButtonVariant::Subtle
-                } else {
-                    ButtonVariant::Ghost
-                })
-                .tooltip("Settings")
+                ),
+            )
+            .on_click(move |_, _, cx| {
+                palette_owner
+                    .update(cx, |state, cx| state.toggle_palette(cx))
+                    .ok();
+            }),
+        )
+        .action(
+            icon_button("settings", IconName::Settings, "Settings")
+                .custom(settings_style)
                 .on_click(move |_, _, cx| {
                     crate::commands::execute(crate::commands::CommandId::OpenSettings, cx);
                 }),
-            window,
-            cx,
-        ));
+        );
     let titlebar = style_chrome(
         titlebar,
         StyleRefinement::default()

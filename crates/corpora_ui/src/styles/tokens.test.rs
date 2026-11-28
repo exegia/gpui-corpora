@@ -49,6 +49,7 @@ fn kit_theme_survives_repeated_appearance_changes(cx: &mut gpui::TestAppContext)
             sync_kit_theme(cx);
             let theme = gpui_kit::component::Theme::global(cx);
             assert!(!theme.focus_ring && theme.ring.a == 0.0);
+            assert_eq!(theme.transparent.a, 0.0);
             assert_eq!(theme.font_family.as_ref(), UI_FONT_FAMILY);
             let mode = if mode.is_dark() {
                 Mode::Dark
@@ -59,6 +60,19 @@ fn kit_theme_survives_repeated_appearance_changes(cx: &mut gpui::TestAppContext)
             assert_eq!(theme.background, palette.bg);
             assert_eq!(theme.tokens.background.color, palette.bg);
             assert_eq!(theme.button_primary, palette.accent);
+            assert_eq!(theme.primary_foreground, resolve("white"));
+            assert_eq!(theme.button_primary_foreground, resolve("white"));
+            assert_eq!(theme.danger_foreground, resolve("white"));
+            assert_eq!(theme.button_danger_foreground, resolve("white"));
+            let (surface, ink) = if matches!(mode, Mode::Dark) {
+                ("white", "black")
+            } else {
+                ("black", "white")
+            };
+            assert_eq!(theme.button_secondary, resolve(surface));
+            assert_eq!(theme.button_secondary_foreground, resolve(ink));
+            // Ghost buttons must remain readable on the page after Secondary inverts.
+            assert_eq!(theme.secondary_foreground, theme.foreground);
             assert_eq!(theme.popover, palette.overlay);
             assert_eq!(theme.chart_5, palette.chart[4]);
             assert_eq!(theme.blue_light, palette.ansi[12]);

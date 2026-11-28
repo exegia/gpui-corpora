@@ -1,5 +1,5 @@
 use corpora_ui::{
-    atoms::button::{Button, ButtonSize, ButtonVariant},
+    atoms::button::{AtomSize, Button, ButtonKind},
     ely::theme::{ActiveTheme, Radius},
 };
 use gpui::{App, ElementId, Hsla, IntoElement, div, prelude::*, px};
@@ -12,13 +12,13 @@ pub(super) fn choice(
     label: &'static str,
     selected: bool,
 ) -> Button {
-    Button::new((ElementId::from(id.0), id.1), label)
-        .child(label)
-        .size(ButtonSize::Sm)
-        .variant(if selected {
-            ButtonVariant::Secondary
+    Button::new((ElementId::from(id.0), id.1))
+        .label(label)
+        .with_atom_size(AtomSize::Sm)
+        .with_kind(if selected {
+            ButtonKind::Secondary
         } else {
-            ButtonVariant::Ghost
+            ButtonKind::Ghost
         })
 }
 
@@ -29,27 +29,25 @@ pub(super) fn color_choice(
     disabled: bool,
     cx: &App,
 ) -> Button {
-    Button::new(
-        (ElementId::from(group), color.id()),
-        format!("{} color {}", group.replace('-', " "), color.id()),
-    )
-    .size(ButtonSize::Sm)
-    .disabled(disabled)
-    .variant(if selected {
-        ButtonVariant::Secondary
-    } else {
-        ButtonVariant::Ghost
-    })
-    .child(
-        div()
-            .size_3()
-            .flex_none()
-            .rounded_full()
-            .border_1()
-            .border_color(cx.theme().colors.border_strong)
-            .bg(color.value(cx)),
-    )
-    .child(color.id())
+    Button::new((ElementId::from(group), color.id()))
+        .tooltip(format!("{} color {}", group.replace('-', " "), color.id()))
+        .with_atom_size(AtomSize::Sm)
+        .disabled(disabled)
+        .with_kind(if selected {
+            ButtonKind::Secondary
+        } else {
+            ButtonKind::Ghost
+        })
+        .start(
+            div()
+                .size_3()
+                .flex_none()
+                .rounded_full()
+                .border_1()
+                .border_color(cx.theme().colors.border_strong)
+                .bg(color.value(cx)),
+        )
+        .label(color.id())
 }
 
 pub(super) fn control_section<T: IntoElement>(

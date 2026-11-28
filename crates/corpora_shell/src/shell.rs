@@ -17,8 +17,8 @@ use corpora_ui::ely::{
     theme::{ActiveTheme, TextSize},
 };
 use gpui::{
-    Action, AnyView, App, Context, Entity, FocusHandle, Global, KeyBinding, Subscription,
-    WeakEntity, Window, div, prelude::*,
+    Action, AnyView, App, Context, Entity, FocusHandle, Global, Subscription, WeakEntity, Window,
+    div, prelude::*,
 };
 use gpui_router::use_navigate;
 

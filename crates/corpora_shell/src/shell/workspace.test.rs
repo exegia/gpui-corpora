@@ -7,7 +7,7 @@ use gpui_kit::test::TestWindowExt;
 
 fn setup(cx: &mut TestAppContext, reduced: bool) -> (gpui::AnyWindowHandle, Entity<Workspace>) {
     cx.update(|cx| {
-        gpui_kit::init(cx);
+        corpora_ui::design::init(cx);
         corpora_ui::ely::init_for_tests(cx);
         gpui_router::init(cx);
         cx.set_reduce_motion(reduced);
@@ -466,6 +466,81 @@ fn horizontal_tab_close_action_removes_the_workspace_tab(cx: &mut TestAppContext
 }
 
 #[gpui::test]
+fn migrated_buttons_create_tabs_toggle_panels_and_navigate(cx: &mut TestAppContext) {
+    let (handle, view) = setup(cx, true);
+    cx.update_window(handle, |_, window, cx| {
+        window.render_frame(cx);
+        window.click("new-workspace-tab", cx);
+    })
+    .unwrap();
+    cx.run_until_parked();
+    let before = cx
+        .update_window(handle, |_, window, cx| {
+            window.render_frame(cx);
+            assert_eq!(view.read(cx).tabs.entries().len(), 2);
+            let before = view
+                .read(cx)
+                .tabs
+                .active()
+                .unwrap()
+                .state
+                .panels
+                .sidebar_visible;
+            window.click("toggle-sidebar", cx);
+            before
+        })
+        .unwrap();
+    cx.run_until_parked();
+    cx.update_window(handle, |_, window, cx| {
+        window.render_frame(cx);
+        assert_ne!(
+            view.read(cx)
+                .tabs
+                .active()
+                .unwrap()
+                .state
+                .panels
+                .sidebar_visible,
+            before
+        );
+        window.click("toggle-sidebar", cx);
+    })
+    .unwrap();
+    cx.run_until_parked();
+    cx.update_window(handle, |_, window, cx| {
+        window.render_frame(cx);
+        assert_eq!(
+            view.read(cx)
+                .tabs
+                .active()
+                .unwrap()
+                .state
+                .panels
+                .sidebar_visible,
+            before
+        );
+        window.click((ElementId::from(navigation::HOME), "button"), cx);
+    })
+    .unwrap();
+    cx.run_until_parked();
+    cx.update_window(handle, |_, window, cx| {
+        window.render_frame(cx);
+        assert_eq!(view.read(cx).tabs.active().unwrap().path, navigation::HOME);
+        window.click("open-explore", cx);
+    })
+    .unwrap();
+    cx.run_until_parked();
+    cx.update_window(handle, |_, window, cx| {
+        window.render_frame(cx);
+        assert_eq!(
+            view.read(cx).tabs.active().unwrap().path,
+            navigation::EXPLORE
+        );
+    })
+    .unwrap();
+}
+
+#[gpui::test]
 fn tab_atom_keeps_selection_stable_and_keyboard_activation_routes(cx: &mut TestAppContext) {
     let (handle, view) = setup(cx, true);
     cx.update_window(handle, |_, window, cx| {
@@ -505,4 +580,77 @@ fn tab_atom_keeps_selection_stable_and_keyboard_activation_routes(cx: &mut TestA
         assert_eq!(gpui_router::use_location(cx).pathname.as_ref(), "/ui");
     })
     .unwrap();
+}
+
+#[gpui::test]
+fn workspace_buttons_keep_hand_cursor_after_hover_and_repaint(cx: &mut TestAppContext) {
+    let (handle, view) = setup(cx, false);
+    cx.update_window(handle, |_, window, cx| {
+        window.activate_window();
+        view.update(cx, |view, cx| view.navigate("/ui/button", cx));
+        window.render_frame(cx);
+    })
+    .unwrap();
+    cx.run_until_parked();
+    cx.executor().advance_clock(Duration::from_secs(1));
+    for id in ["new-workspace-tab", "sidebar-Button", "button-preview"] {
+        cx.update_window(handle, |_, window, cx| {
+            window.render_frame(cx);
+            window.hover(id, cx);
+            window.render_frame(cx);
+        })
+        .unwrap();
+        assert_eq!(
+            cx.cursor_style(),
+            gpui::CursorStyle::PointingHand,
+            "{id}: entry"
+        );
+        cx.executor().advance_clock(Duration::from_secs(2));
+        cx.run_until_parked();
+        cx.update_window(handle, |_, window, cx| {
+            view.update(cx, |_, cx| cx.notify());
+            window.render_frame(cx);
+        })
+        .unwrap();
+        assert_eq!(
+            cx.cursor_style(),
+            gpui::CursorStyle::PointingHand,
+            "{id}: repaint"
+        );
+    }
+}
+
+#[gpui::test]
+fn panel_toggles_remain_ghost_when_panels_are_visible(cx: &mut TestAppContext) {
+    let (handle, _) = setup(cx, true);
+    for mode in [
+        corpora_ui::ely::theme::Mode::Light,
+        corpora_ui::ely::theme::Mode::Dark,
+    ] {
+        cx.update(|cx| {
+            corpora_ui::ely::theme::Theme::set_mode_now(mode, cx);
+            corpora_ui::styles::tokens::sync_kit_theme(cx);
+        });
+        for _ in 0..2 {
+            cx.update_window(handle, |_, window, cx| {
+                window.render_frame(cx);
+                window.hover("new-workspace-tab", cx);
+                window.render_frame(cx);
+                for id in ["toggle-sidebar", "toggle-inspector"] {
+                    let bounds = window.find(id).bounds().scale(window.scale_factor());
+                    assert!(
+                        !window
+                            .painted_quads()
+                            .iter()
+                            .any(|quad| quad.bounds == bounds
+                                && quad.background.as_solid().is_some_and(|color| color.a > 0.)),
+                        "{id} should remain transparent at rest"
+                    );
+                    window.click(id, cx);
+                }
+            })
+            .unwrap();
+            cx.run_until_parked();
+        }
+    }
 }

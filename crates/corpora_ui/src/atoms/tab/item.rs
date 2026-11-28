@@ -9,29 +9,22 @@ use gpui::{
 };
 use gpui_kit::{
     base::{
-        Button as NativeButton, Tab as NativeTab, Transition,
-        motion::{Presence, transition},
+        Button as NativeButton, Tab as NativeTab, TestSupportExt, Transition, motion::Presence,
     },
     component::Theme as KitTheme,
 };
+
+use corpora_design::atoms::GlassSurfaceExt as _;
 
 use super::{
     appearance::{VERTICAL_TAB_LABEL_SIZE, VERTICAL_TAB_RADIUS, content_color, glass_spec},
     semantics::{Tab, TabHandler, TabVariant},
     size::{VERTICAL_TAB_HEIGHT, VERTICAL_TAB_WIDTH},
 };
-use crate::{
-    ely::{
-        primitives::{Icon, IconName},
-        theme::{ActiveTheme, ControlSize, IconSize, Radius, TextSize},
-    },
-    ui::material::GlassSurfaceExt as _,
-};
+use crate::ely::theme::{ActiveTheme, ControlSize, TextSize};
 
 /// Glass below this strength is not worth painting.
 const MIN_GLASS_STRENGTH: f32 = 0.01;
-/// Hover shows this fraction of the selected glass.
-const HOVER_GLASS_STRENGTH: f32 = 0.6;
 
 #[derive(IntoElement)]
 pub(super) struct TabItem {
@@ -64,7 +57,6 @@ impl RenderOnce for TabItem {
             horizontal_height,
             horizontal_padding,
             horizontal_min_width,
-            horizontal_radius,
             horizontal_text_size,
             close_side,
         ) = {
@@ -73,10 +65,13 @@ impl RenderOnce for TabItem {
                 theme.colors.clone(),
                 theme.control_height(ControlSize::Lg) * 0.9,
                 theme.control_padding(ControlSize::Md),
-                theme.tab_width().0,
-                theme.radius(Radius::Lg) * 1.15,
+                theme
+                    .tab_width()
+                    .0
+                    .to_pixels(window.rem_size())
+                    .max(gpui::rems(9.).to_pixels(window.rem_size())),
                 theme.text_size(TextSize::Sm),
-                theme.control_height(ControlSize::Sm) * 0.9,
+                theme.control_height(ControlSize::Sm) * 0.8,
             )
         };
         let (selection_duration, selection_easing) = {
@@ -88,7 +83,7 @@ impl RenderOnce for TabItem {
         let key_focuses = focuses.clone();
         let click = on_change.clone();
         let key_change = on_change;
-        let color = content_color(&colors, active);
+        let color = content_color(&colors, active || !vertical);
         let closable = item.closable;
         let item_label = item.label.clone();
 
@@ -148,45 +143,35 @@ impl RenderOnce for TabItem {
                 .h(horizontal_height)
                 .justify_start()
                 .px(horizontal_padding)
-                .when(closable, |tab| tab.pr_6())
+                .when(closable, |tab| tab.pr(close_side + gpui::rems(0.75)))
                 .min_w(horizontal_min_width)
                 .gap_1p5()
-                .rounded(horizontal_radius)
+                .rounded_full()
                 .text_size(horizontal_text_size)
                 .font_weight(gpui::FontWeight::MEDIUM),
         }
         .children(item.icon)
-        .child(item.label);
+        .child(
+            div()
+                .id((id.clone(), format!("label-{index}")))
+                .test_support()
+                .child(item.label),
+        );
 
         if vertical {
             return tab.into_any_element();
         }
 
         let timing = || Transition::new(selection_duration).easing(selection_easing.clone());
-        let hover = window.use_keyed_state(
-            (id.clone(), SharedString::from(format!("hover-{index}"))),
-            cx,
-            |_, _| false,
-        );
-        let hovered = *hover.read(cx);
-        let hover_progress = transition(
-            (id.clone(), format!("hover-glass-{index}")),
-            if hovered { HOVER_GLASS_STRENGTH } else { 0. },
-            timing(),
-            window,
-            cx,
-        );
         let selection = Presence::new((id.clone(), format!("selection-{index}")), active)
             .transition(timing())
             .sample(window, cx);
-        let strength = selection.progress.max(hover_progress);
+        let strength = selection.progress;
 
         let tab: AnyElement = if strength > MIN_GLASS_STRENGTH {
-            tab.glass_with(glass_spec(cx.theme(), strength * 1.5))
-                .into_any_element()
+            tab.glass_with(glass_spec(cx, strength)).into_any_element()
         } else {
-            tab.glass_with(glass_spec(cx.theme(), MIN_GLASS_STRENGTH * 1.5))
-                .into_any_element()
+            tab.into_any_element()
         };
 
         let group = SharedString::from(format!("tab-{index}"));
@@ -195,14 +180,6 @@ impl RenderOnce for TabItem {
             .relative()
             .group(group.clone())
             .flex_none()
-            .on_hover(move |value, _, cx| {
-                hover.update(cx, |state, cx| {
-                    if *state != *value {
-                        *state = *value;
-                        cx.notify();
-                    }
-                })
-            })
             .child(tab);
         if closable {
             let close = on_close;
@@ -221,7 +198,12 @@ impl RenderOnce for TabItem {
                 .focus_visible(move |style| style.border_color(colors.accent))
                 .hover(move |style| style.bg(colors.fg_subtle.opacity(0.3)))
                 .active(move |style| style.bg(colors.active).text_color(colors.fg))
-                .child(Icon::new(IconName::X).size(IconSize::Xs).color(color))
+                .child(
+                    gpui::svg()
+                        .path("icons/tab-close.svg")
+                        .size(px(10.))
+                        .text_color(color),
+                )
                 .on_click(move |_, window, cx| {
                     cx.stop_propagation();
                     if let Some(close) = &close {

@@ -23,16 +23,14 @@ impl Render for RenderErrorPage {
         )
         .body(self.summary.clone())
         .action(
-            Button::new(
-                "reload-current-page",
-                crate::i18n::localize("render_error_reload"),
-            )
-            .primary()
-            .on_click(|_, window, cx| {
-                // Window-scoped: App::dispatch_action is broken on
-                // Windows (thread-local active-window lookup).
-                window.dispatch_action(Box::new(ReloadCurrentPage), cx);
-            }),
+            Button::new("reload-current-page")
+                .label(crate::i18n::localize("render_error_reload"))
+                .primary()
+                .on_click(|_, window, cx| {
+                    // Window-scoped: App::dispatch_action is broken on
+                    // Windows (thread-local active-window lookup).
+                    window.dispatch_action(Box::new(ReloadCurrentPage), cx);
+                }),
         )
     }
 }

@@ -6,7 +6,7 @@ use super::*;
 #[cfg(target_os = "macos")]
 #[test]
 pub(crate) fn secondary_maps_to_platform_modifier() {
-    let stroke = Keystroke::parse(TOGGLE_SEARCH).unwrap();
+    let stroke = Keystroke::parse_with_os(TOGGLE_SEARCH, gpui::OperatingSystem::Mac).unwrap();
     assert!(stroke.modifiers.platform);
     assert!(!stroke.modifiers.control);
     assert_eq!(stroke.key.as_str(), "k");

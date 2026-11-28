@@ -4,6 +4,9 @@
 /// duplicates its action names and panics at startup.
 pub use ely_gpui_component as ely;
 
+/// Published design system used for new application controls.
+pub use corpora_design as design;
+
 pub mod styles {
     mod kit;
     pub mod palette;
@@ -11,6 +14,7 @@ pub mod styles {
     pub mod tokens;
     pub mod utils;
 }
+pub mod assets;
 pub mod atoms;
 pub mod composed;
 pub mod ui;

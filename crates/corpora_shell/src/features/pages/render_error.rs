@@ -1,4 +1,5 @@
-use corpora_ui::ely::{buttons::Button, feedback::ErrorView, primitives::IconName};
+use corpora_ui::atoms::button::Button;
+use corpora_ui::ely::{feedback::ErrorView, primitives::IconName};
 use gpui::{prelude::*, *};
 
 mod reload_current_page;

@@ -1,16 +1,10 @@
-use corpora_ui::{
-    atoms::tab::{Tab, TabVariant, Tabs},
-    ely::{
-        primitives::Icon,
-        theme::{ControlSize, IconSize},
-    },
-};
+use corpora_ui::atoms::tab::{Tab, TabVariant, Tabs};
 
 use super::*;
 
 pub(super) fn tabs(
     workspace: WeakEntity<Workspace>,
-    window: &mut Window,
+    _window: &mut Window,
     cx: &mut App,
 ) -> impl IntoElement + use<> {
     let (entries, active) = workspace
@@ -39,13 +33,14 @@ pub(super) fn tabs(
             let active = selected == Some(index);
             Tab::new(label)
                 .icon(
-                    Icon::new(IconName::AppWindow)
-                        .size(IconSize::Sm)
-                        .color(if active {
-                            colors.fg
+                    gpui::svg()
+                        .path(if active {
+                            "icons/window-filled.svg"
                         } else {
-                            colors.fg.opacity(0.6)
-                        }),
+                            "icons/app-window.svg"
+                        })
+                        .size(rems(0.875))
+                        .text_color(colors.fg),
                 )
                 .closable(entry.closable)
         })
@@ -90,16 +85,13 @@ pub(super) fn tabs(
                         .ok();
                 }),
         )
-        .child(round(
-            IconButton::new("new-workspace-tab", IconName::Plus)
-                .size(ControlSize::Sm)
-                .tooltip("New tab")
+        .child(
+            icon_button("new-workspace-tab", IconName::Plus, "New tab")
+                .size(rems(1.75))
                 .on_click(move |_, window, cx| {
                     new_tab_owner
                         .update(cx, |state, cx| state.new_tab(window, cx))
                         .ok();
                 }),
-            window,
-            cx,
-        ))
+        )
 }

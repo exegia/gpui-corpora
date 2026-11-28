@@ -1,5 +1,5 @@
 use corpora_ui::ely::theme::Theme;
-use gpui_kit::{App, KeyBinding};
+use gpui_kit::App;
 
 use crate::app::actions::*;
 use crate::app::locale::set_locale;
@@ -192,21 +192,23 @@ pub fn init(cx: &mut App) {
     crate::services::updater::initialize(cx);
     crate::services::updater::check_pending_swap(cx);
 
-    cx.bind_keys([
-        KeyBinding::new(crate::app::keys::TOGGLE_SEARCH, ToggleSearch, None),
-        KeyBinding::new("/", ToggleSearch, None),
-        KeyBinding::new(
+    let bindings = [
+        corpora_ui::ely::key_binding(crate::app::keys::TOGGLE_SEARCH, ToggleSearch, None, cx),
+        corpora_ui::ely::key_binding("/", ToggleSearch, None, cx),
+        corpora_ui::ely::key_binding(
             "secondary-,",
             ExecuteCommand(crate::commands::CommandId::OpenSettings),
             None,
+            cx,
         ),
         #[cfg(target_os = "macos")]
-        KeyBinding::new("secondary-q", Quit, None),
+        corpora_ui::ely::key_binding("secondary-q", Quit, None, cx),
         #[cfg(not(target_os = "macos"))]
-        KeyBinding::new("alt-f4", Quit, None),
+        corpora_ui::ely::key_binding("alt-f4", Quit, None, cx),
         #[cfg(any(unix, windows))]
-        KeyBinding::new("ctrl-r", Restart, None),
-    ]);
+        corpora_ui::ely::key_binding("ctrl-r", Restart, None, cx),
+    ];
+    cx.bind_keys(bindings);
 
     cx.on_action(|_: &Quit, cx| {
         crate::lifecycle::set_shutdown_step("begin_shutdown", cx);

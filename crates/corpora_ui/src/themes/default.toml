@@ -79,7 +79,7 @@ dark = "indigo.400"
 [colors.on-accent]
 description = "Text and icons placed on an accent fill."
 light = "white"
-dark = "black"
+dark = "white"
 
 # Status colors and their tinted backgrounds.
 [colors.success]
@@ -188,7 +188,7 @@ dark = "neutral.950"
 
 [colors.on-danger]
 light = "white"
-dark = "red.950"
+dark = "white"
 
 [colors.on-success]
 light = "green.950"
@@ -243,3 +243,19 @@ attribute = "#e7cb8f"
 operator = "slate.100"
 punctuation = "slate.100"
 variable = "slate.100"
+
+[colors.secondary]
+light = "black"
+dark = "white"
+
+[colors.on-secondary]
+light = "white"
+dark = "black"
+
+[colors.secondary-hover]
+light = "neutral.800"
+dark = "neutral.200"
+
+[colors.secondary-active]
+light = "neutral.700"
+dark = "neutral.300"

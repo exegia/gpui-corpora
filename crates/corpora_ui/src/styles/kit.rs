@@ -6,153 +6,158 @@ use gpui_kit::component::ThemeColor;
 pub(super) fn colors(mode: Mode) -> ThemeColor {
     let p = build(mode);
     let role = |name| color(name, mode);
-    ThemeColor {
-        accent: p.selection,
-        accent_foreground: p.fg,
-        accordion: p.surface,
-        background: p.bg,
-        border: p.border,
-        button: p.surface,
-        button_active: p.active,
-        button_foreground: p.fg,
-        button_hover: p.hover,
-        button_danger: p.danger,
-        button_danger_active: p.danger,
-        button_danger_foreground: role("on-danger"),
-        button_danger_hover: p.danger,
-        button_info: p.info,
-        button_info_active: p.info,
-        button_info_foreground: role("on-info"),
-        button_info_hover: p.info,
-        button_primary: p.accent,
-        button_primary_active: p.accent_hover,
-        button_primary_foreground: p.on_accent,
-        button_primary_hover: p.accent_hover,
-        button_secondary: p.sunken,
-        button_secondary_active: p.active,
-        button_secondary_foreground: p.fg,
-        button_secondary_hover: p.hover,
-        button_success: p.success,
-        button_success_active: p.success,
-        button_success_foreground: role("on-success"),
-        button_success_hover: p.success,
-        button_warning: p.warning,
-        button_warning_active: p.warning,
-        button_warning_foreground: role("on-warning"),
-        button_warning_hover: p.warning,
-        group_box: p.surface,
-        group_box_foreground: p.fg,
-        caret: p.accent,
-        chart_1: p.chart[0],
-        chart_2: p.chart[1],
-        chart_3: p.chart[2],
-        chart_4: p.chart[3],
-        chart_5: p.chart[4],
-        chart_bullish: p.success,
-        chart_bearish: p.danger,
-        chart_grid: role("border-subtle"),
-        danger: p.danger,
-        danger_active: p.danger,
-        danger_foreground: role("on-danger"),
-        danger_hover: p.danger,
-        description_list_label: p.sunken,
-        description_list_label_foreground: p.fg,
-        drag_border: p.accent,
-        drop_target: p.selection,
-        foreground: p.fg,
-        info: p.info,
-        info_active: p.info,
-        info_foreground: role("on-info"),
-        info_hover: p.info,
-        input: p.border,
-        link: p.link,
-        link_active: p.link,
-        link_hover: p.link,
-        list: p.surface,
-        list_active: p.active,
-        list_active_border: p.focus,
-        list_even: p.sunken,
-        list_head: p.sunken,
-        list_hover: p.hover,
-        muted: p.sunken,
-        muted_foreground: p.fg_muted,
-        popover: p.overlay,
-        popover_foreground: p.fg,
-        primary: p.accent,
-        primary_active: p.accent_hover,
-        primary_foreground: p.on_accent,
-        primary_hover: p.accent_hover,
-        progress_bar: p.accent,
-        ring: p.focus.opacity(0.0),
-        scrollbar: p.bg.opacity(0.0),
-        scrollbar_thumb: p.fg_subtle,
-        scrollbar_thumb_hover: p.fg_muted,
-        secondary: p.sunken,
-        secondary_active: p.active,
-        secondary_foreground: p.fg,
-        secondary_hover: p.hover,
-        selection: p.selection,
-        sidebar: p.surface,
-        sidebar_accent: p.selection,
-        sidebar_accent_foreground: p.fg,
-        sidebar_border: p.border,
-        sidebar_foreground: p.fg,
-        sidebar_primary: p.accent,
-        sidebar_primary_foreground: p.on_accent,
-        skeleton: p.sunken,
-        slider_bar: p.accent,
-        slider_thumb: p.surface,
-        success: p.success,
-        success_foreground: role("on-success"),
-        success_hover: p.success,
-        success_active: p.success,
-        switch: p.sunken,
-        switch_thumb: p.surface,
-        tab: p.surface,
-        tab_active: p.active,
-        tab_active_foreground: p.fg,
-        tab_bar: p.surface,
-        tab_bar_segmented: p.sunken,
-        tab_foreground: p.fg_muted,
-        table: p.surface,
-        table_active: p.active,
-        table_active_border: p.focus,
-        table_even: p.sunken,
-        table_head: p.sunken,
-        table_head_foreground: p.fg,
-        table_foot: p.sunken,
-        table_foot_foreground: p.fg,
-        table_hover: p.hover,
-        table_row_border: role("border-subtle"),
-        title_bar: p.surface,
-        title_bar_border: p.border,
-        status_bar: p.surface,
-        status_bar_border: p.border,
-        warning: p.warning,
-        warning_active: p.warning,
-        warning_hover: p.warning,
-        warning_foreground: role("on-warning"),
-        overlay: p.backdrop,
-        window_border: p.border,
-        red: p.ansi[1],
-        red_light: p.ansi[9],
-        green: p.ansi[2],
-        green_light: p.ansi[10],
-        blue: p.ansi[4],
-        blue_light: p.ansi[12],
-        yellow: p.ansi[3],
-        yellow_light: p.ansi[11],
-        magenta: p.ansi[5],
-        magenta_light: p.ansi[13],
-        cyan: p.ansi[6],
-        cyan_light: p.ansi[14],
-    }
+    let mut colors = ThemeColor::default();
+    // Kit uses accent for Ghost hover and halves its alpha in dark mode.
+    colors.accent = p.fg.opacity(if matches!(mode, Mode::Dark) {
+        0.16
+    } else {
+        0.08
+    });
+    colors.accent_foreground = p.fg;
+    colors.accordion = p.surface;
+    colors.background = p.bg;
+    colors.border = p.border;
+    colors.button = p.surface;
+    colors.button_active = p.fg.opacity(0.12);
+    colors.button_foreground = p.fg;
+    colors.button_hover = p.hover;
+    colors.button_danger = p.danger;
+    colors.button_danger_active = p.danger;
+    colors.button_danger_foreground = role("on-danger");
+    colors.button_danger_hover = p.danger;
+    colors.button_info = p.info;
+    colors.button_info_active = p.info;
+    colors.button_info_foreground = role("on-info");
+    colors.button_info_hover = p.info;
+    colors.button_primary = p.accent;
+    colors.button_primary_active = p.accent_hover;
+    colors.button_primary_foreground = p.on_accent;
+    colors.button_primary_hover = p.accent_hover;
+    colors.button_secondary = role("secondary");
+    colors.button_secondary_active = role("secondary-active");
+    colors.button_secondary_foreground = role("on-secondary");
+    colors.button_secondary_hover = role("secondary-hover");
+    colors.button_success = p.success;
+    colors.button_success_active = p.success;
+    colors.button_success_foreground = role("on-success");
+    colors.button_success_hover = p.success;
+    colors.button_warning = p.warning;
+    colors.button_warning_active = p.warning;
+    colors.button_warning_foreground = role("on-warning");
+    colors.button_warning_hover = p.warning;
+    colors.group_box = p.surface;
+    colors.group_box_foreground = p.fg;
+    colors.caret = p.accent;
+    colors.chart_1 = p.chart[0];
+    colors.chart_2 = p.chart[1];
+    colors.chart_3 = p.chart[2];
+    colors.chart_4 = p.chart[3];
+    colors.chart_5 = p.chart[4];
+    colors.chart_bullish = p.success;
+    colors.chart_bearish = p.danger;
+    colors.chart_grid = role("border-subtle");
+    colors.danger = p.danger;
+    colors.danger_active = p.danger;
+    colors.danger_foreground = role("on-danger");
+    colors.danger_hover = p.danger;
+    colors.description_list_label = p.sunken;
+    colors.description_list_label_foreground = p.fg;
+    colors.drag_border = p.accent;
+    colors.drop_target = p.selection;
+    colors.foreground = p.fg;
+    colors.info = p.info;
+    colors.info_active = p.info;
+    colors.info_foreground = role("on-info");
+    colors.info_hover = p.info;
+    colors.input = p.border;
+    colors.link = p.link;
+    colors.link_active = p.link;
+    colors.link_hover = p.link;
+    colors.list = p.surface;
+    colors.list_active = p.active;
+    colors.list_active_border = p.focus;
+    colors.list_even = p.sunken;
+    colors.list_head = p.sunken;
+    colors.list_hover = p.hover;
+    colors.muted = p.sunken;
+    colors.muted_foreground = p.fg_muted;
+    colors.popover = p.overlay;
+    colors.popover_foreground = p.fg;
+    colors.primary = p.accent;
+    colors.primary_active = p.accent_hover;
+    colors.primary_foreground = p.on_accent;
+    colors.primary_hover = p.accent_hover;
+    colors.progress_bar = p.accent;
+    colors.ring = p.focus.opacity(0.0);
+    colors.scrollbar = p.bg.opacity(0.0);
+    colors.scrollbar_thumb = p.fg_subtle;
+    colors.scrollbar_thumb_hover = p.fg_muted;
+    // Kit Ghost buttons read the generic secondary foreground. Keep this
+    // neutral; filled Secondary buttons use the button-specific roles above.
+    colors.secondary = p.sunken;
+    colors.secondary_active = p.active;
+    colors.secondary_foreground = p.fg;
+    colors.secondary_hover = p.hover;
+    colors.selection = p.selection;
+    colors.sidebar = p.surface;
+    colors.sidebar_accent = p.selection;
+    colors.sidebar_accent_foreground = p.fg;
+    colors.sidebar_border = p.border;
+    colors.sidebar_foreground = p.fg;
+    colors.sidebar_primary = p.accent;
+    colors.sidebar_primary_foreground = p.on_accent;
+    colors.skeleton = p.sunken;
+    colors.slider_bar = p.accent;
+    colors.slider_thumb = p.surface;
+    colors.success = p.success;
+    colors.success_foreground = role("on-success");
+    colors.success_hover = p.success;
+    colors.success_active = p.success;
+    colors.switch = p.sunken;
+    colors.switch_thumb = p.surface;
+    colors.tab = p.surface;
+    colors.tab_active = p.active;
+    colors.tab_active_foreground = p.fg;
+    colors.tab_bar = p.surface;
+    colors.tab_bar_segmented = p.sunken;
+    colors.tab_foreground = p.fg_muted;
+    colors.table = p.surface;
+    colors.table_active = p.active;
+    colors.table_active_border = p.focus;
+    colors.table_even = p.sunken;
+    colors.table_head = p.sunken;
+    colors.table_head_foreground = p.fg;
+    colors.table_foot = p.sunken;
+    colors.table_foot_foreground = p.fg;
+    colors.table_hover = p.hover;
+    colors.table_row_border = role("border-subtle");
+    colors.title_bar = p.surface;
+    colors.title_bar_border = p.border;
+    colors.status_bar = p.surface;
+    colors.status_bar_border = p.border;
+    colors.warning = p.warning;
+    colors.warning_active = p.warning;
+    colors.warning_hover = p.warning;
+    colors.warning_foreground = role("on-warning");
+    colors.overlay = p.backdrop;
+    colors.window_border = p.border;
+    colors.red = p.ansi[1];
+    colors.red_light = p.ansi[9];
+    colors.green = p.ansi[2];
+    colors.green_light = p.ansi[10];
+    colors.blue = p.ansi[4];
+    colors.blue_light = p.ansi[12];
+    colors.yellow = p.ansi[3];
+    colors.yellow_light = p.ansi[11];
+    colors.magenta = p.ansi[5];
+    colors.magenta_light = p.ansi[13];
+    colors.cyan = p.ansi[6];
+    colors.cyan_light = p.ansi[14];
+    colors
 }
 
 pub(super) fn highlight(mode: Mode) -> gpui_kit::component::highlighter::HighlightTheme {
-    use gpui_kit::component::highlighter::{
-        HighlightTheme, HighlightThemeStyle, SyntaxColors, ThemeStyle,
-    };
+    use gpui_kit::component::highlighter::{HighlightTheme, ThemeStyle};
     let p = build(mode);
     let style = |color| {
         // Kit keeps ThemeStyle's fields private; its public serde format accepts colors.
@@ -162,64 +167,64 @@ pub(super) fn highlight(mode: Mode) -> gpui_kit::component::highlighter::Highlig
         )]);
         fields.try_into::<ThemeStyle>().expect("syntax style")
     };
-    HighlightTheme {
-        name: "Default".into(),
-        appearance: match mode {
-            Mode::Light => gpui_kit::component::ThemeMode::Light,
-            Mode::Dark => gpui_kit::component::ThemeMode::Dark,
-        },
-        style: HighlightThemeStyle {
-            editor_background: Some(p.bg),
-            editor_foreground: Some(p.fg),
-            editor_active_line: Some(p.hover),
-            editor_line_number: Some(p.fg_muted),
-            editor_active_line_number: Some(p.fg),
-            editor_invisible: Some(p.fg_subtle),
-            editor_gutter_background: Some(p.sunken),
-            status: Default::default(),
-            syntax: SyntaxColors {
-                attribute: Some(style(p.syntax.attribute)),
-                boolean: Some(style(p.syntax.constant)),
-                comment: Some(style(p.syntax.comment)),
-                comment_doc: Some(style(p.syntax.comment)),
-                constant: Some(style(p.syntax.constant)),
-                constructor: Some(style(p.syntax.type_name)),
-                embedded: Some(style(p.syntax.variable)),
-                emphasis: Some(style(p.syntax.variable)),
-                emphasis_strong: Some(style(p.syntax.variable)),
-                enum_: Some(style(p.syntax.type_name)),
-                function: Some(style(p.syntax.function)),
-                hint: Some(style(p.syntax.variable)),
-                keyword: Some(style(p.syntax.keyword)),
-                label: Some(style(p.syntax.attribute)),
-                link_text: Some(style(p.syntax.variable)),
-                link_uri: Some(style(p.syntax.variable)),
-                number: Some(style(p.syntax.number)),
-                operator: Some(style(p.syntax.operator)),
-                predictive: Some(style(p.syntax.variable)),
-                preproc: Some(style(p.syntax.keyword)),
-                primary: Some(style(p.syntax.variable)),
-                property: Some(style(p.syntax.property)),
-                punctuation: Some(style(p.syntax.punctuation)),
-                punctuation_bracket: Some(style(p.syntax.punctuation)),
-                punctuation_delimiter: Some(style(p.syntax.punctuation)),
-                punctuation_list_marker: Some(style(p.syntax.punctuation)),
-                punctuation_special: Some(style(p.syntax.punctuation)),
-                string: Some(style(p.syntax.string)),
-                string_escape: Some(style(p.syntax.string)),
-                string_regex: Some(style(p.syntax.string)),
-                string_special: Some(style(p.syntax.string)),
-                string_special_symbol: Some(style(p.syntax.string)),
-                tag: Some(style(p.syntax.tag)),
-                tag_doctype: Some(style(p.syntax.tag)),
-                text_code_span: Some(style(p.syntax.variable)),
-                text_literal: Some(style(p.syntax.variable)),
-                title: Some(style(p.syntax.function)),
-                type_: Some(style(p.syntax.type_name)),
-                variable: Some(style(p.syntax.variable)),
-                variable_special: Some(style(p.syntax.variable)),
-                variant: Some(style(p.syntax.constant)),
-            },
-        },
+    let mut theme = match mode {
+        Mode::Light => HighlightTheme::default_light(),
+        Mode::Dark => HighlightTheme::default_dark(),
     }
+    .as_ref()
+    .clone();
+    theme.name = "Default".into();
+    theme.appearance = match mode {
+        Mode::Light => gpui_kit::component::ThemeMode::Light,
+        Mode::Dark => gpui_kit::component::ThemeMode::Dark,
+    };
+    theme.style.editor_background = Some(p.bg);
+    theme.style.editor_foreground = Some(p.fg);
+    theme.style.editor_active_line = Some(p.hover);
+    theme.style.editor_line_number = Some(p.fg_muted);
+    theme.style.editor_active_line_number = Some(p.fg);
+    theme.style.editor_invisible = Some(p.fg_subtle);
+    theme.style.editor_gutter_background = Some(p.sunken);
+    theme.style.syntax.attribute = Some(style(p.syntax.attribute));
+    theme.style.syntax.boolean = Some(style(p.syntax.constant));
+    theme.style.syntax.comment = Some(style(p.syntax.comment));
+    theme.style.syntax.comment_doc = Some(style(p.syntax.comment));
+    theme.style.syntax.constant = Some(style(p.syntax.constant));
+    theme.style.syntax.constructor = Some(style(p.syntax.type_name));
+    theme.style.syntax.embedded = Some(style(p.syntax.variable));
+    theme.style.syntax.emphasis = Some(style(p.syntax.variable));
+    theme.style.syntax.emphasis_strong = Some(style(p.syntax.variable));
+    theme.style.syntax.enum_ = Some(style(p.syntax.type_name));
+    theme.style.syntax.function = Some(style(p.syntax.function));
+    theme.style.syntax.hint = Some(style(p.syntax.variable));
+    theme.style.syntax.keyword = Some(style(p.syntax.keyword));
+    theme.style.syntax.label = Some(style(p.syntax.attribute));
+    theme.style.syntax.link_text = Some(style(p.syntax.variable));
+    theme.style.syntax.link_uri = Some(style(p.syntax.variable));
+    theme.style.syntax.number = Some(style(p.syntax.number));
+    theme.style.syntax.operator = Some(style(p.syntax.operator));
+    theme.style.syntax.predictive = Some(style(p.syntax.variable));
+    theme.style.syntax.preproc = Some(style(p.syntax.keyword));
+    theme.style.syntax.primary = Some(style(p.syntax.variable));
+    theme.style.syntax.property = Some(style(p.syntax.property));
+    theme.style.syntax.punctuation = Some(style(p.syntax.punctuation));
+    theme.style.syntax.punctuation_bracket = Some(style(p.syntax.punctuation));
+    theme.style.syntax.punctuation_delimiter = Some(style(p.syntax.punctuation));
+    theme.style.syntax.punctuation_list_marker = Some(style(p.syntax.punctuation));
+    theme.style.syntax.punctuation_special = Some(style(p.syntax.punctuation));
+    theme.style.syntax.string = Some(style(p.syntax.string));
+    theme.style.syntax.string_escape = Some(style(p.syntax.string));
+    theme.style.syntax.string_regex = Some(style(p.syntax.string));
+    theme.style.syntax.string_special = Some(style(p.syntax.string));
+    theme.style.syntax.string_special_symbol = Some(style(p.syntax.string));
+    theme.style.syntax.tag = Some(style(p.syntax.tag));
+    theme.style.syntax.tag_doctype = Some(style(p.syntax.tag));
+    theme.style.syntax.text_code_span = Some(style(p.syntax.variable));
+    theme.style.syntax.text_literal = Some(style(p.syntax.variable));
+    theme.style.syntax.title = Some(style(p.syntax.function));
+    theme.style.syntax.type_ = Some(style(p.syntax.type_name));
+    theme.style.syntax.variable = Some(style(p.syntax.variable));
+    theme.style.syntax.variable_special = Some(style(p.syntax.variable));
+    theme.style.syntax.variant = Some(style(p.syntax.constant));
+    theme
 }

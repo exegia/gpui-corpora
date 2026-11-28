@@ -1,10 +1,11 @@
+use corpora_ui::atoms::button::Button;
+use corpora_ui::atoms::button::ButtonKind;
 use std::{path::PathBuf, sync::Arc};
 
 use corpora_services::native_corpus::{
     Cancellation, NativeCorpus, NodePage, PAGE_SIZE, Passage, Requests, SearchResults,
 };
 use corpora_ui::ely::{
-    buttons::{Button, ButtonVariant},
     forms::{Input, InputEvent, TextInput},
     typography::{Heading, Paragraph},
 };
@@ -221,27 +222,32 @@ impl Render for NativePage {
                     .flex_wrap()
                     .gap_2()
                     .child(
-                        Button::new("native-open", "Open path").on_click(cx.listener(
-                            |this, _, _, cx| {
+                        Button::new("native-open")
+                            .label("Open path")
+                            .on_click(cx.listener(|this, _, _, cx| {
                                 let path = PathBuf::from(this.path.read(cx).text().trim());
                                 this.open(path, cx);
-                            },
-                        )),
+                            })),
                     )
                     .child(
-                        Button::new("native-choose", "Choose corpus…")
+                        Button::new("native-choose")
+                            .label("Choose corpus…")
                             .on_click(cx.listener(|this, _, _, cx| this.choose(cx))),
                     ),
             );
         if let Some(busy) = self.busy {
-            content = content.child(div().flex().gap_2().child(busy).child(
-                Button::new("native-cancel", "Cancel").on_click(cx.listener(|this, _, _, cx| {
-                    this.requests.cancel();
-                    this.task = None;
-                    this.busy = None;
-                    cx.notify();
-                })),
-            ));
+            content = content.child(
+                div().flex().gap_2().child(busy).child(
+                    Button::new("native-cancel")
+                        .label("Cancel")
+                        .on_click(cx.listener(|this, _, _, cx| {
+                            this.requests.cancel();
+                            this.task = None;
+                            this.busy = None;
+                            cx.notify();
+                        })),
+                ),
+            );
         }
         if let Some(error) = &self.error {
             content = content.child(Paragraph::new(error.clone()));
@@ -256,12 +262,13 @@ impl Render for NativePage {
         for (index, kind) in corpus.types.iter().enumerate() {
             let kind = kind.clone();
             types = types.child(
-                Button::new(("native-type", index), kind.clone())
-                    .variant(
+                Button::new(("native-type", index))
+                    .label(kind.clone())
+                    .with_kind(
                         if self.nodes.as_ref().is_some_and(|page| page.kind == kind) {
-                            ButtonVariant::Primary
+                            ButtonKind::Primary
                         } else {
-                            ButtonVariant::Outline
+                            ButtonKind::Outline
                         },
                     )
                     .on_click(cx.listener(move |this, _, _, cx| this.browse(kind.clone(), 0, cx))),
@@ -289,16 +296,17 @@ impl Render for NativePage {
             for entry in &nodes.nodes {
                 let node = entry.node;
                 list = list.child(
-                    Button::new(("native-node", node as usize), entry.label.clone())
-                        .variant(
+                    Button::new(("native-node", node as usize))
+                        .label(entry.label.clone())
+                        .with_kind(
                             if self
                                 .passage
                                 .as_ref()
                                 .is_some_and(|passage| passage.node == node)
                             {
-                                ButtonVariant::Primary
+                                ButtonKind::Primary
                             } else {
-                                ButtonVariant::Ghost
+                                ButtonKind::Ghost
                             },
                         )
                         .on_click(cx.listener(move |this, _, _, cx| this.read(node, cx))),
@@ -309,14 +317,16 @@ impl Render for NativePage {
                     .flex()
                     .gap_2()
                     .child(
-                        Button::new("native-structure-prev", "Previous page")
+                        Button::new("native-structure-prev")
+                            .label("Previous page")
                             .disabled(offset == 0)
                             .on_click(cx.listener(move |this, _, _, cx| {
                                 this.browse(kind.clone(), offset.saturating_sub(PAGE_SIZE), cx)
                             })),
                     )
                     .child(
-                        Button::new("native-structure-next", "Next page")
+                        Button::new("native-structure-next")
+                            .label("Next page")
                             .disabled(offset + PAGE_SIZE >= nodes.total)
                             .on_click(cx.listener(move |this, _, _, cx| {
                                 this.browse(next_kind.clone(), offset + PAGE_SIZE, cx)
@@ -334,7 +344,8 @@ impl Render for NativePage {
                         .flex()
                         .gap_2()
                         .child(
-                            Button::new("native-passage-prev", "Previous passage")
+                            Button::new("native-passage-prev")
+                                .label("Previous passage")
                                 .disabled(previous.is_none())
                                 .on_click(cx.listener(move |this, _, _, cx| {
                                     if let Some(node) = previous {
@@ -343,7 +354,8 @@ impl Render for NativePage {
                                 })),
                         )
                         .child(
-                            Button::new("native-passage-next", "Next passage")
+                            Button::new("native-passage-next")
+                                .label("Next passage")
                                 .disabled(next.is_none())
                                 .on_click(cx.listener(move |this, _, _, cx| {
                                     if let Some(node) = next {
@@ -361,7 +373,7 @@ impl Render for NativePage {
         content = content.child(Heading::h3("Search"))
             .child(Paragraph::new("Enter a Context-Fabric template using the corpus node types and features. Up to 100 matches are shown."))
             .child(Input::new(&self.query))
-            .child(Button::new("native-search", "Search corpus").on_click(cx.listener(|this, _, _, cx| this.search(cx))));
+            .child(Button::new("native-search").label("Search corpus").on_click(cx.listener(|this, _, _, cx| this.search(cx))));
         if let Some(results) = &self.results {
             let mut hits = div()
                 .id("native-search-results")
@@ -382,7 +394,8 @@ impl Render for NativePage {
             for (index, hit) in results.hits.iter().enumerate() {
                 let node = hit.node;
                 hits = hits.child(
-                    Button::new(("native-hit", index), hit.label.clone())
+                    Button::new(("native-hit", index))
+                        .label(hit.label.clone())
                         .on_click(cx.listener(move |this, _, _, cx| this.read(node, cx))),
                 );
             }

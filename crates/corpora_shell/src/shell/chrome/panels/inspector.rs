@@ -3,7 +3,7 @@
 use super::*;
 use gpui::{Axis, Context, IntoElement, Pixels, Render, px};
 use gpui_kit::base::{HandleEdge, resize_handle};
-use std::{cell::Cell, rc::Rc};
+use std::cell::Cell;
 
 struct DragInspector {
     tab: String,
@@ -53,7 +53,7 @@ pub(super) fn layout(
         .flex()
         .size_full()
         .min_w_0()
-        .on_drag_move::<Rc<DragInspector>>(move |event, window, cx| {
+        .on_drag_move::<DragInspector>(move |event, window, cx| {
             let drag = event.drag(cx);
             let range = limits(window);
             let value = (drag.width + drag.start_x.get() - event.event.position.x)
@@ -83,7 +83,7 @@ pub(super) fn layout(
                         div()
                             .w(saved_width)
                             .h_full()
-                            .pl(rems(0.5))
+                            .pl(rems(HALF_GAP * 2.))
                             .child(layout::inspector(dark, content)),
                     )
                     .child(

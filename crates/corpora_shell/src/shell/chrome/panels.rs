@@ -28,29 +28,27 @@ pub(super) fn toggle(inspector: bool, visible: bool) -> IconButton {
             "secondary-b",
         )
     };
-    IconButton::new(id, icon)
-        .variant(if visible {
-            ButtonVariant::Subtle
-        } else {
-            ButtonVariant::Ghost
-        })
-        .tooltip(format!(
+    icon_button(
+        id,
+        icon,
+        format!(
             "{} {name} ({})",
             if visible { "Hide" } else { "Show" },
             crate::app::keys::label(shortcut)
-        ))
-        .on_click(move |_, window, cx| {
-            if inspector {
-                window.dispatch_action(Box::new(ToggleInspector), cx);
-            } else {
-                window.dispatch_action(Box::new(ToggleSidebar), cx);
-            }
-        })
+        ),
+    )
+    .on_click(move |_, window, cx| {
+        if inspector {
+            window.dispatch_action(Box::new(ToggleInspector), cx);
+        } else {
+            window.dispatch_action(Box::new(ToggleSidebar), cx);
+        }
+    })
 }
 
 /// Half the gap between split panes. Each side pads by this much so the
 /// splitter, which sits on the panel boundary, lands in the gap's center.
-const HALF_GAP: f32 = 0.25;
+const HALF_GAP: f32 = 0.125;
 
 /// Kit's splitter with its resting hairline hidden; the pill still shows on hover and drag.
 fn splitter() -> ResizeHandleRenderer {
@@ -164,7 +162,6 @@ pub(super) fn layout(
     } else {
         selected
     };
-    let sidebar_radius = cx.theme().radius(corpora_ui::ely::theme::Radius::Xl);
     let sidebar_content = div()
         .id(format!("{}-sidebar-content", tab.id))
         .size_full()
@@ -184,32 +181,31 @@ pub(super) fn layout(
                 .mb_2()
                 .child(sidebar_title),
         )
-        .children(sidebar_items.into_iter().map(|(path, label, icon)| {
-            let owner = workspace.clone();
-            div()
-                .id(format!("sidebar-{label}"))
-                .test_support()
-                .w_full()
-                .child(style_chrome(
-                    Button::new(format!("sidebar-{label}-button"), label)
-                        .full_width()
-                        .when_some(icon, |button, icon| button.icon(icon))
-                        .variant(if selected_sidebar_path == path {
-                            ButtonVariant::Primary
-                        } else {
-                            ButtonVariant::Ghost
-                        })
-                        .on_click(move |_, _, cx| {
-                            owner.update(cx, |state, cx| state.navigate(path, cx)).ok();
-                        }),
-                    // Match the corpora_ui Button atom's corners.
-                    StyleRefinement::default()
-                        .justify_start()
-                        .rounded(sidebar_radius),
-                    window,
-                    cx,
-                ))
-        }));
+        .children(
+            sidebar_items
+                .into_iter()
+                .map(|(path, label, leading_icon)| {
+                    let owner = workspace.clone();
+                    div()
+                        .id(format!("sidebar-{label}"))
+                        .test_support()
+                        .w_full()
+                        .child(
+                            Button::new(format!("sidebar-{label}-button"))
+                                .label(label)
+                                .full_width(true)
+                                .when_some(leading_icon, |button, name| button.icon(icon(name)))
+                                .with_kind(if selected_sidebar_path == path {
+                                    ButtonKind::Primary
+                                } else {
+                                    ButtonKind::Ghost
+                                })
+                                .on_click(move |_, _, cx| {
+                                    owner.update(cx, |state, cx| state.navigate(path, cx)).ok();
+                                }),
+                        )
+                }),
+        );
     // Only panes that meet the window's right edge keep square right corners.
     let flush = inspector <= gpui::px(0.);
     let primary = layout::main(dark, content).flush_right(flush && !panes.split);
@@ -274,7 +270,7 @@ pub(super) fn layout(
                         div()
                             .w(sidebar_width)
                             .h_full()
-                            .pr(rems(0.5))
+                            .pr(rems(HALF_GAP * 2.))
                             .child(layout::sidebar(dark, sidebar_content)),
                     ),
             )

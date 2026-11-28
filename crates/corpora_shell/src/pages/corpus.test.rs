@@ -3,7 +3,7 @@ use gpui::{AppContext, Bounds, TestAppContext, WindowBounds, WindowOptions, px, 
 
 fn setup(cx: &mut TestAppContext) -> (gpui::AnyWindowHandle, Entity<CorpusPage>) {
     cx.update(|cx| {
-        gpui_kit::init(cx);
+        corpora_ui::design::init(cx);
         corpora_ui::ely::init_for_tests(cx);
         cx.set_global(CorpusSession::default());
         gpui_kit::open_window(

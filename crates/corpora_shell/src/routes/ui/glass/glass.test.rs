@@ -12,7 +12,7 @@ fn id(group: &'static str, name: &'static str) -> (ElementId, &'static str) {
 #[gpui::test]
 fn material_probe_controls_update_and_reset_the_glass(cx: &mut TestAppContext) {
     cx.update(|cx| {
-        gpui_kit::init(cx);
+        corpora_ui::design::init(cx);
         corpora_ui::ely::init_for_tests(cx);
         cx.set_reduce_motion(true);
     });

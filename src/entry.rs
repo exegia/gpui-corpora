@@ -2,10 +2,7 @@
 
 use std::time::Duration;
 
-use corpora_ui::ely::{
-    Assets,
-    shell::{TrayIcon, TrayItem, set_dock_badge},
-};
+use corpora_ui::ely::shell::{TrayIcon, TrayItem, set_dock_badge};
 use gpui_kit::App;
 
 use crate::navigation;

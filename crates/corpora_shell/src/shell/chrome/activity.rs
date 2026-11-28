@@ -1,8 +1,4 @@
-use corpora_ui::ely::{
-    motion,
-    primitives::{Icon, Tooltip},
-    theme::IconSize,
-};
+use corpora_ui::ely::{motion, theme::IconSize};
 use gpui::{Animation, AnimationExt, SharedString, px};
 
 use super::*;
@@ -29,33 +25,46 @@ pub(super) fn activity(
     let side = theme.rail_width();
     let mark = theme.icon_size(IconSize::Xl);
     let grow = motion::duration(motion::BASE, cx);
-    let entry = |(path, icon, label): (&'static str, IconName, &'static str)| {
+    let entry = |(path, icon_name, label): (&'static str, IconName, &'static str)| {
         let is_selected = selected == path;
-        let group = SharedString::from(format!("activity-{path}"));
-        let color = if is_selected {
-            colors.accent
-        } else {
-            colors.fg
-        };
         let owner = workspace.clone();
         div()
             .id(path)
-            .group(group.clone())
             .relative()
             .flex()
             .items_center()
             .justify_center()
             .size(side)
-            .cursor_pointer()
-            .tooltip(Tooltip::text(label))
-            .on_click(move |_, _, cx| {
-                owner.update(cx, |state, cx| state.navigate(path, cx)).ok();
-            })
             .child(
-                Icon::new(icon)
-                    .size(IconSize::Lg)
-                    .color(color)
-                    .group_hover_color(group, if is_selected { color } else { colors.fg }),
+                IconButton::new((gpui::ElementId::from(path), "button"))
+                    .accessibility_label(label)
+                    .tooltip(label)
+                    .ghost()
+                    .cursor_pointer()
+                    .rounded_full()
+                    .size(rems(2.25))
+                    .p_0()
+                    .when(!is_selected, |button| button.icon(icon(icon_name)))
+                    .when(is_selected, |button| {
+                        let name = match path {
+                            navigation::HOME => "home",
+                            navigation::EXPLORE => "compass",
+                            navigation::PROJECTS => "folder",
+                            _ => "user",
+                        };
+                        let mode = if theme.is_dark() { "dark" } else { "light" };
+                        button.child(
+                            gpui::img(SharedString::from(format!(
+                                "images/reicon-glass/{name}-{mode}.png"
+                            )))
+                            .id(SharedString::from(format!("activity-glass-{name}-{mode}")))
+                            .size(rems(1.75))
+                            .flex_none(),
+                        )
+                    })
+                    .on_click(move |_, _, cx| {
+                        owner.update(cx, |state, cx| state.navigate(path, cx)).ok();
+                    }),
             )
             .when(is_selected, |entry| {
                 entry.child(
