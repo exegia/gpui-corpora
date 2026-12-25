@@ -1,7 +1,7 @@
 <div align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="crates/corpora_shell/src/shell/assets/brand/corpora-dark.svg">
-    <img src="crates/corpora_shell/src/shell/assets/brand/corpora-light.svg" alt="Corpora" width="96">
+    <source media="(prefers-color-scheme: dark)" srcset="crates/corpora_shell/src/shell/assets/brand/corpora-logo-dark.svg">
+    <img src="crates/corpora_shell/src/shell/assets/brand/corpora-logo-light.svg" alt="Corpora" width="320">
   </picture>
 
 # Corpora GPUI
