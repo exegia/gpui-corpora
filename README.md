@@ -1,4 +1,12 @@
+<div align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="crates/corpora_shell/src/shell/assets/brand/corpora-dark.svg">
+    <img src="crates/corpora_shell/src/shell/assets/brand/corpora-light.svg" alt="Corpora" width="96">
+  </picture>
+
 # Corpora GPUI
+
+</div>
 
 A native macOS workspace bootstrap using Ely's default components and theme,
 with `gpui-router` for navigation. The attached design guides the title bar,
