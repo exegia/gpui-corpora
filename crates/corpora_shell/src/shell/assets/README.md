@@ -1,10 +1,13 @@
 # Corpora artwork
 
-Source: [exegia-ui, Owl Icon page](https://sketch.com/s/01945ba6-1dcb-4f55-bc46-c0cf4d09aa7c/p/290CF47E-E732-46EC-8052-025CCCCE55F5/canvas).
+Source: [exegia-ui, Logos page](https://www.sketch.com/s/01945ba6-1dcb-4f55-bc46-c0cf4d09aa7c/p/7B4743CE-2574-49FC-800B-6367D376BC01/canvas).
 
-`brand/light.png` and `brand/dark.png` are the approved circular icons supplied
-on October 20, 2026, preserved at their original 1159 × 1159 resolution with
-transparency. The title bar and splash use these same files, selected by theme.
+`brand/corpora.svg` is the mark in `currentColor`. The title bar, splash and
+menu-bar icon draw it. `brand/corpora-light.svg` (`#CA8900`) and
+`brand/corpora-dark.svg` (`#FFB71E`) are the colored versions for light and dark
+backgrounds.
+
+The Linux hicolor PNGs show the light mark on a cream disc.
 
 Regenerate the platform app icons on macOS:
 
