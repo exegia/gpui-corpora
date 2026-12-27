@@ -34,10 +34,13 @@ mod tests {
         assert_eq!(w, h, "the mark is square");
         let bytes = image.as_bytes(0).expect("rendered frame");
         let alpha = |x: usize, y: usize| bytes[(y * w + x) * 4 + 3];
-        // The ring is opaque; the corner outside the circle is transparent.
-        assert_eq!(alpha(w * 3 / 100, h / 2), 0xFF);
+        // The tablet is opaque; the corner outside it is transparent.
+        assert_eq!(alpha(w / 5, h / 5), 0xFF);
         assert_eq!(alpha(0, 0), 0);
         let visible = bytes.as_chunks::<4>().0.iter().filter(|p| p[3] > 0).count();
-        assert!(visible > w * h / 2, "disc covers most of the canvas");
+        assert!(
+            visible > w * h * 2 / 5,
+            "tablet covers the middle of the canvas"
+        );
     }
 }
